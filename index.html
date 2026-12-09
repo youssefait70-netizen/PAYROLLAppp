@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="حاسبة الأجور المغربية: CNSS, AMO, CIMR, IR + تقويم حضور وعطل رسمية. تعمل بدون إنترنت ولا تجمع بيانات.">
+<title>مساعد الأجور المغربي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-128.png">
+<style>
+  :root {
+    --primary: #1e3a8a; --primary-light: #3b82f6; --accent: #7c3aed;
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+    --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --warning: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
+  header { background: linear-gradient(135deg, var(--primary), #1d4ed8); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 50; padding-top: calc(14px + env(safe-area-inset-top)); }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1.15rem; font-weight: 700; }
+  .badge { background: rgba(255,255,255,0.2); font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
+  .date-bars { display: flex; gap: 8px; margin-top: 8px; }
+  .month-bar, .year-bar { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.14); border-radius: 8px; padding: 4px 10px; }
+  .year-bar { flex: 1; }
+  .month-bar { flex: 2; }
+  .month-bar button, .year-bar button { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .month-bar span, .year-bar span { font-weight: 700; font-size: 0.95rem; user-select: none; }
+  .container { max-width: 680px; margin: 0 auto; padding: 12px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .quick-stats.two { grid-template-columns: 1fr 1fr; }
+  .stat-card { background: var(--card); padding: 10px; border-radius: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .stat-card .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .stat-card .val { font-size: 1.05rem; font-weight: 800; color: var(--primary); margin-top: 3px; }
+  .stat-card.net .val { color: var(--success); }
+  .stat-card.leave .val { color: var(--accent); }
+  .stat-card.ot .val { color: var(--warning); }
+  .cal-card { background: var(--card); border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border: 1px solid var(--border); }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .day-cell { aspect-ratio: 1 / 1.12; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 2px; cursor: pointer; position: relative; transition: transform 0.1s; }
+  .day-cell:active { transform: scale(0.95); }
+  .day-cell.empty { background: transparent; border: none; cursor: default; }
+  .day-num { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+  .day-code { font-size: 0.75rem; font-weight: 800; padding: 2px 5px; border-radius: 6px; width: 90%; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+  .note-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; position: absolute; top: 4px; right: 4px; }
+  .c-shift { background: #dbeafe; color: #1e40af; } .c-night { background: #e0e7ff; color: #3730a3; } .c-ot { background: #fef3c7; color: #92400e; } .c-rest { background: #dcfce7; color: #166534; } .c-leave { background: #f3e8ff; color: #6b21a8; } .c-abs { background: #fee2e2; color: #991b1b; }
+  .legend-box { margin-top: 12px; background: var(--card); border-radius: 12px; padding: 12px; border: 1px solid var(--border); font-size: 0.78rem; }
+  .legend-box h3 { font-size: 0.85rem; margin-bottom: 8px; color: var(--primary); }
+  .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-tag { font-weight: 800; padding: 2px 6px; border-radius: 5px; font-size: 0.72rem; min-width: 42px; text-align: center; }
+  .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .card h2 { font-size: 0.95rem; color: var(--primary); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.86rem; }
+  .pay-row:last-child { border-bottom: none; }
+  .pay-row.total { font-weight: 800; font-size: 0.95rem; border-top: 2px solid var(--border); border-bottom: none; padding-top: 10px; margin-top: 4px; }
+  .pay-row.net-final { background: #ecfdf5; padding: 12px; border-radius: 10px; color: #065f46; font-weight: 900; font-size: 1.05rem; margin-top: 8px; border: 1px solid #a7f3d0; }
+  .neg { color: var(--danger); } .pos { color: var(--success); }
+  .bonus-input-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
+  .bonus-input-row input { width: 110px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: right; font-weight: 700; font-size: 0.9rem; }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .summary-cell { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .summary-cell .lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+  .summary-cell .val { font-size: 1rem; font-weight: 800; color: var(--primary); margin-top: 3px; }
+  .variance-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 6px; font-size: 0.88rem; }
+  .variance-box.match { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+  .variance-box.over { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+  .variance-box.under { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+  .form-group input, .form-group select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; background: #fff; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--primary); outline: none; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { display: inline-block; width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center; margin-top: 6px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-danger { background: #fee2e2; color: var(--danger); }
+  nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around; border-top: 1px solid var(--border); padding: 8px 0 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+  .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; }
+  .nav-btn.active { color: var(--primary); }
+  .nav-icon { font-size: 1.25rem; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet { background: #fff; width: 100%; max-width: 680px; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; animation: slideUp 0.2s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-header h3 { font-size: 1rem; color: var(--primary); }
+  .close-btn { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+  .code-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+  .code-opt { padding: 8px 4px; border-radius: 9px; border: 1.5px solid var(--border); text-align: center; cursor: pointer; background: #fff; }
+  .code-opt.selected { border-color: var(--primary); background: #eff6ff; }
+  .code-opt strong { display: block; font-size: 0.88rem; }
+  .code-opt span { display: block; font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .sync-status { font-size: 0.7rem; color: var(--muted); text-align: center; margin-top: 6px; }
+  .sync-status.synced { color: var(--success); }
+  .holiday-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+  .holiday-item:last-child { border-bottom: none; }
+  .holiday-date { font-weight: 700; color: var(--primary); min-width: 90px; }
+  .holiday-name { flex: 1; margin: 0 8px; }
+  .holiday-actions { display: flex; gap: 4px; }
+  .holiday-gcal { background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+  .holiday-edit { background: #fef3c7; color: #92400e; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+  .info-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 10px 12px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 10px; line-height: 1.5; }
+  .info-banner strong { font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">تم الحفظ</div>
+
+<header>
+  <div class="header-top">
+    <h1>مساعد الأجور المغربي <span class="badge" id="storageStatus">محلي</span></h1>
+  </div>
+  <div class="date-bars">
+    <div class="year-bar">
+      <button onclick="changeYear(-1)" aria-label="السنة السابقة">›</button>
+      <span id="currentYearLabel">2026</span>
+      <button onclick="changeYear(1)" aria-label="السنة التالية">‹</button>
+    </div>
+    <div class="month-bar">
+      <button onclick="changeMonth(-1)" aria-label="الشهر السابق">›</button>
+      <span id="currentMonthLabel">يناير 2026</span>
+      <button onclick="changeMonth(1)" aria-label="الشهر التالي">‹</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section id="view-calendar" class="view active">
+    <div class="info-banner">
+      <strong>💾 خصوصية كاملة:</strong> كل بياناتك تُحفظ على جهازك فقط. لا يوجد اتصال بأي خادم، ولا جمع بيانات، ولا إعلانات.
+    </div>
+    <div class="quick-stats">
+      <div class="stat-card"><div class="lbl">أيام مدفوعة</div><div class="val" id="statShifts">0</div></div>
+      <div class="stat-card"><div class="lbl">إجمالي الساعات</div><div class="val" id="statHours">0.00h</div></div>
+      <div class="stat-card leave"><div class="lbl">رصيد الإجازات</div><div class="val" id="statLeave">0.0 d</div></div>
+    </div>
+    <div class="quick-stats two">
+      <div class="stat-card net"><div class="lbl">صافي تقديري</div><div class="val" id="statNetPay">0.00 MAD</div></div>
+      <div class="stat-card ot"><div class="lbl">ساعات إضافية</div><div class="val" id="statOTHours">0.00h</div></div>
+    </div>
+    <div class="cal-card">
+      <div class="weekdays">
+        <div>الإثنين</div><div>الثلاثاء</div><div>الأربعاء</div><div>الخميس</div><div>الجمعة</div><div>السبت</div><div>الأحد</div>
+      </div>
+      <div id="daysGrid" class="days-grid"></div>
+      <div id="syncIndicator" class="sync-status synced">💾 يُحفظ محلياً على جهازك</div>
+    </div>
+    <div class="legend-box"><h3>أكواد الورديات والحضور</h3><div class="legend-grid" id="legendGrid"></div></div>
+  </section>
+
+  <section id="view-payslip" class="view">
+    <div class="card">
+      <h2>تفصيل قسيمة الأجر</h2>
+      <div class="bonus-input-row"><label style="font-size:0.84rem;font-weight:700;">منحة الحضور (درهم):</label><input type="number" id="monthBonusInput" step="10" onchange="saveMonthBonus()"></div>
+      <div class="bonus-input-row"><label style="font-size:0.84rem;font-weight:700;">تسوية رجعية (درهم):</label><input type="number" id="monthAdjInput" step="0.01" onchange="saveMonthAdj()"></div>
+      <div id="earningsList"></div>
+    </div>
+    <div class="card"><h2>الاقتطاعات</h2><div id="deductionsList"></div></div>
+    <div class="card">
+      <h2>مقارنة الراتب بالبنك</h2>
+      <div class="bonus-input-row"><label style="font-size:0.84rem;font-weight:700;">المبلغ الفعلي في البنك (درهم):</label><input type="number" id="bankAmountInput" step="0.01" onchange="saveBankAmount()" placeholder="0.00"></div>
+      <div id="varianceResult" class="variance-box">أدخل المبلغ الفعلي المستلم للمقارنة.</div>
+    </div>
+    <div class="card">
+      <h2>الملخص السنوي</h2>
+      <div class="summary-grid" id="annualSummaryGrid"></div>
+    </div>
+    <button class="btn btn-primary" onclick="window.print()">طباعة / حفظ PDF</button>
+  </section>
+
+  <section id="view-holidays" class="view">
+    <div class="card">
+      <h2>العطل الرسمية</h2>
+      <div id="holidaysList"></div>
+      <button class="btn btn-outline" onclick="addAllHolidaysToGCal()" style="margin-top:12px;">إضافة الكل إلى Google Calendar</button>
+    </div>
+    <div class="card">
+      <h2>الأعياد الدينية (تواريخ قابلة للتعديل)</h2>
+      <div id="religiousList"></div>
+      <button class="btn btn-primary" onclick="saveReligiousHolidays()">حفظ تواريخ الأعياد</button>
+    </div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h2>بياناتي</h2>
+      <div class="form-group"><label>اسمك الكامل (يظهر على القسيمة)</label><input type="text" id="empNameInput" onchange="saveEmployeeName()" placeholder="مثال: محمد العلوي"></div>
+      <button class="btn btn-danger" onclick="clearEmployeeName()" style="margin-top:6px;">🗑️ مسح الاسم</button>
+    </div>
+
+    <div class="card">
+      <h2>تذكير الحضور اليومي</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>تفعيل التنبيه</label>
+          <select id="remEnabled" onchange="saveReminder()">
+            <option value="off">إيقاف</option>
+            <option value="on">تشغيل (يومي)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>وقت التذكير</label>
+          <input type="time" id="remTime" value="20:00" onchange="saveReminder()">
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="testNotification()">اختبار الإشعار</button>
+    </div>
+
+    <div class="card">
+      <h2>إعدادات الإجازات السنوية</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>الرصيد الافتتاحي</label><input type="number" step="0.5" id="cfg_LEAVE_OPENING" onchange="saveLeaveSettings()"></div>
+        <div class="form-group"><label>الاكتساب (يوم/شهر)</label><input type="number" step="0.1" id="cfg_LEAVE_ACCRUAL" onchange="saveLeaveSettings()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>معلمات الأجور (قابلة للتعديل)</h2>
+      <div class="info-banner" style="margin-bottom:10px;">القيم الافتراضية مطابقة لقانون الضمان الاجتماعي المغربي 2025. عدّلها فقط إذا كنت تعرف ما تفعل.</div>
+      <div class="grid-2">
+        <div class="form-group"><label>أجر الساعة</label><input type="number" id="cfg_RATE_HR" step="0.01" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>ساعات الوردية (8س)</label><input type="number" id="cfg_HRS_DAY" step="0.01" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>ساعات الوردية (12س)</label><input type="number" id="cfg_HRS_12" step="0.01" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>الأقدمية (%)</label><input type="number" id="cfg_SENIORITY" step="0.1" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>علاوة الليل (%)</label><input type="number" id="cfg_NIGHT_PCT" step="0.1" onchange="saveConfigSettings()"></div>
+      </div>
+      <div class="form-group" style="margin-top:15px;border-top:1px dashed #ccc;padding-top:10px;"><label>الاقتطاعات</label></div>
+      <div class="grid-2">
+        <div class="form-group"><label>CNSS (%)</label><input type="number" id="cfg_CNSS_RATE" step="0.01" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>AMO (%)</label><input type="number" id="cfg_AMO_RATE" step="0.01" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>CIMR (%)</label><input type="number" id="cfg_CIMR_RATE" step="0.01" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>تأمين جماعي (%)</label><input type="number" id="cfg_ASSUR_GRP_RATE" step="0.0001" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>تسبيق 20 (درهم)</label><input type="number" id="cfg_ACOMPTE_20" step="1" onchange="saveConfigSettings()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>النسخ الاحتياطي</h2>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">صدّر نسخة من بياناتك إلى ملف JSON للاحتفاظ بها، أو استوردها على جهاز آخر.</p>
+      <button class="btn btn-outline" onclick="exportBackup()">📤 تصدير JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+      <button class="btn btn-outline" onclick="document.getElementById('importFile').click()" style="margin-top:6px;">📥 استيراد JSON</button>
+    </div>
+
+    <div class="card">
+      <h2>حول التطبيق</h2>
+      <p style="font-size:0.82rem;line-height:1.7;color:var(--muted);">
+        <strong>مساعد الأجور المغربي</strong> — الإصدار 2.0<br>
+        حاسبة تقديرية للأجر الصافي وفق قواعد CNSS و AMO و CIMR و IR.<br><br>
+        ⚠️ <strong>تنبيه:</strong> الأرقام استرشادية. استشر محاسبك للحصول على القيم الرسمية.<br><br>
+        خصوصية كاملة: لا إنترنت، لا إعلانات، لا جمع بيانات.
+      </p>
+      <button class="btn btn-danger" onclick="resetAll()" style="margin-top:10px;">🗑️ حذف كل البيانات</button>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav" id="mainNav">
+  <button class="nav-btn active" data-view="calendar" onclick="switchView('calendar', this)"><span class="nav-icon">📅</span><span>التقويم</span></button>
+  <button class="nav-btn" data-view="payslip" onclick="switchView('payslip', this)"><span class="nav-icon">💵</span><span>قسيمة الأجر</span></button>
+  <button class="nav-btn" data-view="holidays" onclick="switchView('holidays', this)"><span class="nav-icon">🎉</span><span>العطل</span></button>
+  <button class="nav-btn" data-view="settings" onclick="switchView('settings', this)"><span class="nav-icon">⚙️</span><span>الإعدادات</span></button>
+</nav>
+
+<div id="dayModal" class="modal-backdrop" onclick="closeModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3 id="modalTitle">اختر الوردية</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="code-picker" id="codePicker"></div>
+    <div class="form-group"><label>ملاحظة يومية (اختياري)</label><input type="text" id="dayNoteInput" placeholder="..." maxlength="100"></div>
+    <div class="grid-2">
+      <button class="btn btn-danger" onclick="clearDayEntry()">مسح اليوم</button>
+      <button class="btn btn-primary" onclick="saveDayEntry()">حفظ اليوم</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ============================================================
+// 1) SAFE HELPERS
+// ============================================================
+function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+function fmt(n) { return (Number.isFinite(n) ? n : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function safeFloat(v, f = 0) { const n = parseFloat(v); return Number.isFinite(n) ? n : f; }
+function esc(str) { return String(str == null ? "" : str).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window._tT); window._tT = setTimeout(() => el.style.display = "none", 2000); }
+
+// ============================================================
+// 2) CODES & CONFIG
+// ============================================================
+const CODES = [
+  { code:"/M", name:"صباح", cat:"c-shift" }, { code:"/E", name:"مساء", cat:"c-shift" },
+  { code:"/N", name:"ليل", cat:"c-night" }, { code:"/D", name:"نهار", cat:"c-shift" },
+  { code:"12D", name:"12 س نهار", cat:"c-shift" }, { code:"12N", name:"12 س ليل", cat:"c-night" },
+  { code:"12M", name:"12 س صباح", cat:"c-shift" }, { code:"12E", name:"12 س مساء", cat:"c-shift" },
+  { code:"R", name:"راحة", cat:"c-rest" }, { code:"H", name:"عيد", cat:"c-leave" },
+  { code:"SL", name:"مرضية", cat:"c-leave" }, { code:"AL", name:"عطلة سنوية", cat:"c-leave" },
+  { code:"OT", name:"إضافي نهار +25%", cat:"c-ot" }, { code:"OTN", name:"إضافي ليل +50%", cat:"c-ot" },
+  { code:"OTR", name:"إضافي راحة +50%", cat:"c-ot" }, { code:"OTH", name:"إضافي عيد +50%", cat:"c-ot" },
+  { code:"OTRN", name:"إضافي ليل راحة 100%", cat:"c-ot" }, { code:"OTHN", name:"إضافي ليل عيد 100%", cat:"c-ot" },
+  { code:"ML", name:"عطلة مرضية", cat:"c-abs" }, { code:"UA", name:"غياب", cat:"c-abs" }
+];
+
+const DEFAULT_CONFIG = {
+  RATE_HR:17.92, HRS_DAY:7.67, HRS_12:11.33, EVENING_DBL_HRS:1.0,
+  SENIORITY:10.0, NIGHT_PCT:20.0, CNSS_RATE:4.48, CNSS_CAP:6000,
+  AMO_RATE:2.26, CIMR_RATE:3.00, ASSUR_GRP_RATE:0.876034, ACOMPTE_20:0,
+  DEPENDENTS:0, DEP_CREDIT:600
+};
+
+const FIXED_HOLIDAYS = [
+  { month:1, day:1, name:"رأس السنة" }, { month:1, day:11, name:"تقديم وثيقة الاستقلال" },
+  { month:1, day:14, name:"رأس السنة الأمازيغية" }, { month:5, day:1, name:"عيد الشغل" },
+  { month:7, day:30, name:"عيد العرش" }, { month:8, day:14, name:"استرجاع وادي الذهب" },
+  { month:8, day:20, name:"ثورة الملك والشعب" }, { month:8, day:21, name:"عيد الشباب" },
+  { month:11, day:6, name:"المسيرة الخضراء" }, { month:11, day:18, name:"عيد الاستقلال" }
+];
+
+const DEFAULT_RELIGIOUS = {
+  2025: [{date:"2025-03-31",name:"عيد الفطر"},{date:"2025-04-01",name:"عيد الفطر (2)"},{date:"2025-06-07",name:"عيد الأضحى"},{date:"2025-06-08",name:"عيد الأضحى (2)"},{date:"2025-06-27",name:"فاتح محرم"},{date:"2025-09-05",name:"المولد"}],
+  2026: [{date:"2026-03-20",name:"عيد الفطر"},{date:"2026-03-21",name:"عيد الفطر (2)"},{date:"2026-05-27",name:"عيد الأضحى"},{date:"2026-05-28",name:"عيد الأضحى (2)"},{date:"2026-06-17",name:"فاتح محرم"},{date:"2026-08-25",name:"المولد"}],
+  2027: [{date:"2027-03-10",name:"عيد الفطر"},{date:"2027-03-11",name:"عيد الفطر (2)"},{date:"2027-05-17",name:"عيد الأضحى"},{date:"2027-05-18",name:"عيد الأضحى (2)"},{date:"2027-06-07",name:"فاتح محرم"},{date:"2027-08-14",name:"المولد"}]
+};
+
+// ============================================================
+// 3) STATE (LOCAL ONLY)
+// ============================================================
+const now = new Date();
+let currentYear = now.getFullYear();
+let currentMonth = now.getMonth();
+let selectedDay = 1;
+let tempSelectedCode = "";
+let empName = localStorage.getItem("emp_name") || "";
+
+let state = {
+  config: { ...DEFAULT_CONFIG },
+  attendance: {}, monthBonus: {}, monthAdj: {}, bankAmounts: {},
+  leave: { opening: 18, accrual: 1.5, resetMonth: 0 },
+  reminder: { enabled: "off", time: "20:00" },
+  religiousHolidays: {}
+};
+
+function cacheState() {
+  try { localStorage.setItem("wagecalc_state", JSON.stringify(state)); } catch(e) { console.warn("Save failed", e); }
+}
+function loadCachedState() {
+  try {
+    const c = localStorage.getItem("wagecalc_state");
+    if (c) { const p = JSON.parse(c); Object.assign(state, p); }
+    if (state.config) state.config = { ...DEFAULT_CONFIG, ...state.config };
+  } catch(e) { console.warn("Load failed", e); }
+}
+
+// ============================================================
+// 4) NAVIGATION
+// ============================================================
+function changeMonth(d) { currentMonth += d; if (currentMonth < 0) { currentMonth = 11; currentYear--; } else if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderAll(); }
+function changeYear(d) { currentYear += d; renderAll(); }
+
+function switchView(v, btn) {
+  document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
+  const el = document.getElementById("view-" + v);
+  if (el) el.classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (v === "payslip") renderPayslip();
+  if (v === "holidays") renderHolidays();
+  if (v === "settings") loadSettingsForm();
+}
+
+// ============================================================
+// 5) RENDER
+// ============================================================
+function renderAll() {
+  const months = ["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"];
+  const mEl = document.getElementById("currentMonthLabel");
+  const yEl = document.getElementById("currentYearLabel");
+  if (mEl) mEl.textContent = months[currentMonth] + " " + currentYear;
+  if (yEl) yEl.textContent = currentYear;
+  const nameInput = document.getElementById("empNameInput");
+  if (nameInput) nameInput.value = empName || "";
+  renderLegend(); renderCalendar(); calculateAndRenderStats(); loadSettingsForm();
+}
+
+function renderLegend() {
+  const grid = document.getElementById("legendGrid"); if (!grid) return;
+  grid.innerHTML = CODES.map(c => `<div class="legend-item"><span class="legend-tag ${c.cat}">${esc(c.code)}</span><span>${esc(c.name)}</span></div>`).join("");
+}
+
+function renderCalendar() {
+  const grid = document.getElementById("daysGrid"); if (!grid) return;
+  grid.innerHTML = "";
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  const offset = (firstDay.getDay() + 6) % 7;
+  const days = new Date(currentYear, currentMonth + 1, 0).getDate();
+  for (let i = 0; i < offset; i++) grid.innerHTML += '<div class="day-cell empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const key = currentYear + "-" + pad2(currentMonth + 1) + "-" + pad2(d);
+    const entry = state.attendance[key];
+    const cell = document.createElement("div");
+    cell.className = "day-cell";
+    cell.onclick = () => openDayModal(d);
+    let codeHtml = '<div class="day-code" style="color:#cbd5e1;">—</div>';
+    if (entry && entry.code) {
+      const meta = CODES.find(c => c.code === entry.code) || { cat: "c-shift" };
+      codeHtml = '<div class="day-code ' + meta.cat + '">' + esc(entry.code) + '</div>';
+    }
+    const dot = entry && entry.note ? '<span class="note-dot"></span>' : '';
+    cell.innerHTML = dot + '<div class="day-num">' + d + '</div>' + codeHtml;
+    grid.appendChild(cell);
+  }
+}
+
+function renderHolidays() {
+  const offList = document.getElementById("holidaysList");
+  if (offList) {
+    offList.innerHTML = FIXED_HOLIDAYS.map(h => {
+      const d = new Date(currentYear, h.month - 1, h.day);
+      const ymd = currentYear + "-" + pad2(h.month) + "-" + pad2(h.day);
+      return '<div class="holiday-item">' +
+        '<span class="holiday-date">' + d.toLocaleDateString('ar-MA', { day: '2-digit', month: 'long' }) + '</span>' +
+        '<span class="holiday-name">' + esc(h.name) + '</span>' +
+        '<div class="holiday-actions">' +
+          '<button class="holiday-gcal" onclick="addToGCal(\'' + ymd + '\', \'' + esc(h.name).replace(/'/g, "\\'") + '\')">📅</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+  const relList = document.getElementById("religiousList");
+  if (relList) {
+    const rel = state.religiousHolidays[currentYear] || DEFAULT_RELIGIOUS[currentYear] || [];
+    if (!rel.length) {
+      relList.innerHTML = '<div style="color:var(--muted);text-align:center;padding:14px;">لا توجد أعياد مسجلة لسنة ' + currentYear + '</div>';
+    } else {
+      relList.innerHTML = rel.map((h, i) => {
+        const d = new Date(h.date + "T12:00:00");
+        return '<div class="holiday-item">' +
+          '<span class="holiday-date">' + d.toLocaleDateString('ar-MA') + '</span>' +
+          '<span class="holiday-name">' + esc(h.name) + '</span>' +
+          '<div class="holiday-actions">' +
+            '<button class="holiday-gcal" onclick="addToGCal(\'' + esc(h.date) + '\', \'' + esc(h.name).replace(/'/g, "\\'") + '\')">📅</button>' +
+            '<button class="holiday-edit" onclick="editReligiousHoliday(' + i + ')">✏️</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+  }
+}
+
+// ============================================================
+// 6) DAY MODAL
+// ============================================================
+function openDayModal(day) {
+  if (!empName) {
+    showToast("⚠️ اكتب اسمك في الإعدادات أولاً");
+    switchView('settings', document.querySelectorAll('.nav-btn')[3]);
+    return;
+  }
+  selectedDay = day;
+  const key = currentYear + "-" + pad2(currentMonth + 1) + "-" + pad2(day);
+  const entry = state.attendance[key] || { code: "", note: "" };
+  tempSelectedCode = entry.code;
+  document.getElementById("modalTitle").textContent = "تسجيل يوم " + day;
+  document.getElementById("dayNoteInput").value = entry.note || "";
+  document.getElementById("codePicker").innerHTML = CODES.map(c =>
+    '<div class="code-opt ' + (tempSelectedCode === c.code ? 'selected' : '') + '" onclick="selectCodeOption(\'' + c.code + '\', this)"><strong>' + esc(c.code) + '</strong><span>' + esc(c.name) + '</span></div>'
+  ).join("");
+  document.getElementById("dayModal").classList.add("open");
+}
+function selectCodeOption(code, el) { tempSelectedCode = code; document.querySelectorAll(".code-opt").forEach(o => o.classList.remove("selected")); el.classList.add("selected"); }
+function closeModal(e) { if (!e || e.target.id === "dayModal") document.getElementById("dayModal").classList.remove("open"); }
+function saveDayEntry() {
+  const key = currentYear + "-" + pad2(currentMonth + 1) + "-" + pad2(selectedDay);
+  const note = (document.getElementById("dayNoteInput").value.trim() || "").slice(0, 100);
+  if (!tempSelectedCode && !note) delete state.attendance[key];
+  else state.attendance[key] = { code: tempSelectedCode, note };
+  cacheState(); closeModal(); renderAll(); showToast("✅ تم الحفظ");
+}
+function clearDayEntry() {
+  delete state.attendance[currentYear + "-" + pad2(currentMonth + 1) + "-" + pad2(selectedDay)];
+  cacheState(); closeModal(); renderAll(); showToast("🗑️ تم المسح");
+}
+
+// ============================================================
+// 7) CALCULATIONS
+// ============================================================
+function calculateMonth(year, mIdx) {
+  const cfg = state.config;
+  const days = new Date(year, mIdx + 1, 0).getDate();
+  const counts = {}; CODES.forEach(c => counts[c.code] = 0);
+  for (let d = 1; d <= days; d++) {
+    const key = year + "-" + pad2(mIdx + 1) + "-" + pad2(d);
+    const e = state.attendance[key];
+    if (e && e.code && Object.prototype.hasOwnProperty.call(counts, e.code)) counts[e.code]++;
+  }
+
+  const p8 = counts["/M"]+counts["/E"]+counts["/N"]+counts["/D"]+counts["H"]+counts["SL"]+counts["AL"];
+  const p12 = counts["12D"]+counts["12N"]+counts["12M"]+counts["12E"];
+  const baseHours = (p8 * cfg.HRS_DAY) + (p12 * cfg.HRS_12);
+  const otHours = (counts["OT"]+counts["OTN"]+counts["OTR"]+counts["OTH"]+counts["OTRN"]+counts["OTHN"]) * cfg.HRS_DAY;
+  const basePay = baseHours * cfg.RATE_HR;
+  const nightHours = (counts["/N"] * cfg.HRS_DAY) + (counts["12N"] * cfg.HRS_12);
+  const nightDiff = nightHours * cfg.RATE_HR * (cfg.NIGHT_PCT / 100);
+  const eveningBonus = (counts["/E"] + counts["12E"]) * cfg.EVENING_DBL_HRS * cfg.RATE_HR;
+  const ot25 = counts["OT"] * cfg.HRS_DAY * cfg.RATE_HR * 1.25;
+  const ot50 = (counts["OTN"] + counts["OTR"] + counts["OTH"]) * cfg.HRS_DAY * cfg.RATE_HR * 1.50;
+  const ot100 = (counts["OTRN"] + counts["OTHN"]) * cfg.HRS_DAY * cfg.RATE_HR * 2.00;
+  const adj = safeFloat(state.monthAdj[mIdx], 0);
+  const seniorityBonus = Math.max(0, basePay + nightDiff + eveningBonus + ot25 + ot50 + ot100 + adj) * (cfg.SENIORITY / 100);
+  const attendanceBonus = safeFloat(state.monthBonus[mIdx], 0);
+  const grossPay = Math.max(0, basePay + nightDiff + eveningBonus + ot25 + ot50 + ot100 + adj + seniorityBonus + attendanceBonus);
+
+  const cnss = Math.min(grossPay, cfg.CNSS_CAP) * (cfg.CNSS_RATE / 100);
+  const amo = grossPay * (cfg.AMO_RATE / 100);
+  const cimr = grossPay * (cfg.CIMR_RATE / 100);
+  const groupIns = grossPay * (cfg.ASSUR_GRP_RATE / 100);
+  const profExpRate = grossPay * 12 <= 78000 ? 0.35 : 0.25;
+  const profExp = Math.min(grossPay * profExpRate, 2916.67);
+  const netTaxable = Math.max(0, grossPay - cnss - amo - cimr - groupIns - profExp);
+
+  let grossIR = 0;
+  if (netTaxable * 12 > 180000) grossIR = (netTaxable * 12 * 0.37 - 2283.33) / 12;
+  else if (netTaxable * 12 > 100000) grossIR = (netTaxable * 12 * 0.34 - 1833.33) / 12;
+  else if (netTaxable * 12 > 80000) grossIR = (netTaxable * 12 * 0.30 - 1500) / 12;
+  else if (netTaxable * 12 > 60000) grossIR = (netTaxable * 12 * 0.20 - 833.33) / 12;
+  else if (netTaxable * 12 > 40000) grossIR = (netTaxable * 12 * 0.10 - 333.33) / 12;
+  grossIR = Math.max(0, grossIR);
+
+  const familyDed = Math.min(6, cfg.DEPENDENTS) * (cfg.DEP_CREDIT / 12);
+  const netIR = Math.max(0, grossIR - familyDed);
+  const totalDed = cnss + amo + cimr + groupIns + netIR;
+  const advance20 = safeFloat(cfg.ACOMPTE_20, 0);
+  const netPay = grossPay - totalDed - advance20;
+
+  return { paidBaseShifts: p8 + p12, totalPaidHours: baseHours + otHours, otHours, basePay, nightDiff, eveningBonus, ot25, ot50, ot100, adj, seniorityBonus, attendanceBonus, grossPay, cnss, amo, cimr, groupIns, netIR, totalDed, advance20, netPay };
+}
+
+function calculateAndRenderStats() {
+  const res = calculateMonth(currentYear, currentMonth);
+  const g = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  g("statShifts", res.paidBaseShifts);
+  g("statHours", res.totalPaidHours.toFixed(2) + "h");
+  g("statNetPay", fmt(res.netPay) + " MAD");
+  g("statOTHours", res.otHours.toFixed(2) + "h");
+  g("statLeave", (state.leave.opening || 0).toFixed(1) + " d");
+}
+
+// ============================================================
+// 8) PAYSLIP
+// ============================================================
+function renderPayslip() {
+  const res = calculateMonth(currentYear, currentMonth);
+  const bonusInp = document.getElementById("monthBonusInput"); if (bonusInp) bonusInp.value = res.attendanceBonus;
+  const adjInp = document.getElementById("monthAdjInput"); if (adjInp) adjInp.value = res.adj;
+
+  const earn = document.getElementById("earningsList");
+  if (earn) earn.innerHTML =
+    '<div class="pay-row"><span>الأجر الأساسي (' + res.totalPaidHours.toFixed(2) + 'h)</span><span class="pos">' + fmt(res.basePay) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>علاوة الليل</span><span>' + fmt(res.nightDiff) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>علاوة مسائية</span><span>' + fmt(res.eveningBonus) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>ساعات إضافية</span><span>' + fmt(res.ot25+res.ot50+res.ot100) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>الأقدمية</span><span>' + fmt(res.seniorityBonus) + ' MAD</span></div>' +
+    '<div class="pay-row total"><span>الأجر الإجمالي</span><span class="pos">' + fmt(res.grossPay) + ' MAD</span></div>';
+
+  const ded = document.getElementById("deductionsList");
+  if (ded) ded.innerHTML =
+    '<div class="pay-row"><span>CNSS</span><span class="neg">-' + fmt(res.cnss) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>AMO</span><span class="neg">-' + fmt(res.amo) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>CIMR</span><span class="neg">-' + fmt(res.cimr) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>تأمين جماعي</span><span class="neg">-' + fmt(res.groupIns) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>ضريبة IR</span><span class="neg">-' + fmt(res.netIR) + ' MAD</span></div>' +
+    '<div class="pay-row"><span>تسبيق 20</span><span class="neg">-' + fmt(res.advance20) + ' MAD</span></div>' +
+    '<div class="pay-row net-final"><span>الصافي المستحق</span><span>' + fmt(res.netPay) + ' MAD</span></div>';
+
+  const bankVal = state.bankAmounts[currentYear + "-" + currentMonth];
+  const bankInp = document.getElementById("bankAmountInput"); if (bankInp) bankInp.value = bankVal !== undefined ? bankVal : "";
+  renderVariance(res.netPay);
+
+  let aNet = 0, aGross = 0, aHours = 0;
+  for (let m = 0; m < 12; m++) {
+    const r = calculateMonth(currentYear, m);
+    aNet += r.netPay; aGross += r.grossPay; aHours += r.totalPaidHours;
+  }
+  const sum = document.getElementById("annualSummaryGrid");
+  if (sum) sum.innerHTML =
+    '<div class="summary-cell"><div class="lbl">صافي سنوي</div><div class="val">' + fmt(aNet) + '</div><div class="lbl">MAD</div></div>' +
+    '<div class="summary-cell"><div class="lbl">إجمالي سنوي</div><div class="val">' + fmt(aGross) + '</div><div class="lbl">MAD</div></div>' +
+    '<div class="summary-cell"><div class="lbl">ساعات العمل</div><div class="val">' + aHours.toFixed(1) + '</div><div class="lbl">h</div></div>';
+}
+
+function renderVariance(netPay) {
+  const el = document.getElementById("varianceResult"); if (!el) return;
+  const bankVal = state.bankAmounts[currentYear + "-" + currentMonth];
+  if (!bankVal) { el.className = "variance-box"; el.textContent = "أدخل المبلغ الفعلي للمقارنة."; return; }
+  const diff = bankVal - netPay;
+  if (Math.abs(diff) < 0.01) { el.className = "variance-box match"; el.textContent = "تطابق تام ✓"; }
+  else if (diff > 0) { el.className = "variance-box over"; el.textContent = "فائض: +" + Math.abs(diff).toFixed(2) + " MAD"; }
+  else { el.className = "variance-box under"; el.textContent = "نقص: -" + Math.abs(diff).toFixed(2) + " MAD"; }
+}
+
+function saveBankAmount() {
+  const v = safeFloat(document.getElementById("bankAmountInput").value, NaN);
+  const k = currentYear + "-" + currentMonth;
+  if (isNaN(v)) delete state.bankAmounts[k]; else state.bankAmounts[k] = v;
+  cacheState(); renderVariance(calculateMonth(currentYear, currentMonth).netPay);
+}
+function saveMonthBonus() { state.monthBonus[currentMonth] = safeFloat(document.getElementById("monthBonusInput").value, 0); cacheState(); renderAll(); }
+function saveMonthAdj() { state.monthAdj[currentMonth] = safeFloat(document.getElementById("monthAdjInput").value, 0); cacheState(); renderAll(); }
+
+// ============================================================
+// 9) SETTINGS
+// ============================================================
+function loadSettingsForm() {
+  ["RATE_HR","HRS_DAY","HRS_12","SENIORITY","NIGHT_PCT","CNSS_RATE","AMO_RATE","CIMR_RATE","ASSUR_GRP_RATE","ACOMPTE_20"].forEach(k => {
+    const el = document.getElementById("cfg_" + k);
+    if (el) el.value = state.config[k];
+  });
+  const lo = document.getElementById("cfg_LEAVE_OPENING"); if (lo) lo.value = state.leave.opening;
+  const la = document.getElementById("cfg_LEAVE_ACCRUAL"); if (la) la.value = state.leave.accrual;
+  const re = document.getElementById("remEnabled"); if (re) re.value = state.reminder.enabled;
+  const rt = document.getElementById("remTime"); if (rt) rt.value = state.reminder.time;
+}
+
+function saveConfigSettings() {
+  state.config.RATE_HR = safeFloat(document.getElementById("cfg_RATE_HR").value, 17.92);
+  state.config.HRS_DAY = safeFloat(document.getElementById("cfg_HRS_DAY").value, 7.67);
+  state.config.HRS_12 = safeFloat(document.getElementById("cfg_HRS_12").value, 11.33);
+  state.config.SENIORITY = safeFloat(document.getElementById("cfg_SENIORITY").value, 10);
+  state.config.NIGHT_PCT = safeFloat(document.getElementById("cfg_NIGHT_PCT").value, 20);
+  state.config.CNSS_RATE = safeFloat(document.getElementById("cfg_CNSS_RATE").value, 4.48);
+  state.config.AMO_RATE = safeFloat(document.getElementById("cfg_AMO_RATE").value, 2.26);
+  state.config.CIMR_RATE = safeFloat(document.getElementById("cfg_CIMR_RATE").value, 3.00);
+  state.config.ASSUR_GRP_RATE = safeFloat(document.getElementById("cfg_ASSUR_GRP_RATE").value, 0.876034);
+  state.config.ACOMPTE_20 = safeFloat(document.getElementById("cfg_ACOMPTE_20").value, 0);
+  cacheState(); renderAll(); showToast("✅ تم تحديث معلمات الأجور");
+}
+
+function saveEmployeeName() {
+  const v = (document.getElementById("empNameInput").value || "").trim().slice(0, 60);
+  if (!v) { showToast("⚠️ اكتب الاسم"); return; }
+  empName = v; localStorage.setItem("emp_name", empName);
+  showToast("✅ تم الحفظ");
+}
+function clearEmployeeName() {
+  if (!confirm("حذف الاسم؟")) return;
+  empName = ""; localStorage.removeItem("emp_name");
+  const inp = document.getElementById("empNameInput"); if (inp) inp.value = "";
+  showToast("🗑️");
+}
+
+function saveLeaveSettings() {
+  state.leave.opening = safeFloat(document.getElementById("cfg_LEAVE_OPENING").value, 18);
+  state.leave.accrual = safeFloat(document.getElementById("cfg_LEAVE_ACCRUAL").value, 1.5);
+  cacheState(); renderAll(); showToast("✅");
+}
+
+function saveReminder() {
+  state.reminder.enabled = document.getElementById("remEnabled").value;
+  state.reminder.time = document.getElementById("remTime").value;
+  cacheState();
+  if (state.reminder.enabled === "on" && "Notification" in window && Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+  showToast("✅");
+}
+function testNotification() {
+  if (!("Notification" in window)) { showToast("الإشعارات غير مدعومة"); return; }
+  if (Notification.permission === "granted") {
+    new Notification("🔔 اختبار", { body: "الإشعارات تعمل!" });
+  } else {
+    Notification.requestPermission().then(p => {
+      if (p === "granted") new Notification("🔔 اختبار", { body: "الإشعارات تعمل!" });
+    });
+  }
+}
+
+// ============================================================
+// 10) BACKUP
+// ============================================================
+function exportBackup() {
+  const payload = { app: "wagecalc-ma", version: 2, exported: new Date().toISOString(), state };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "wagecalc-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  showToast("✅ تم التصدير");
+}
+function importBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const incoming = parsed.state || parsed;
+      if (!incoming || typeof incoming !== "object") throw new Error("bad");
+      state = { ...state, ...incoming };
+      if (state.config) state.config = { ...DEFAULT_CONFIG, ...state.config };
+      cacheState(); renderAll(); showToast("✅ تم الاستيراد");
+    } catch(err) { alert("ملف غير صالح"); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+}
+
+function resetAll() {
+  if (!confirm("سيتم حذف كل البيانات المحفوظة. هل أنت متأكد؟")) return;
+  if (!confirm("تأكيد نهائي: حذف الكل؟")) return;
+  localStorage.removeItem("wagecalc_state");
+  localStorage.removeItem("emp_name");
+  empName = "";
+  state = {
+    config: { ...DEFAULT_CONFIG },
+    attendance: {}, monthBonus: {}, monthAdj: {}, bankAmounts: {},
+    leave: { opening: 18, accrual: 1.5, resetMonth: 0 },
+    reminder: { enabled: "off", time: "20:00" },
+    religiousHolidays: {}
+  };
+  renderAll(); showToast("🗑️ تم الحذف");
+}
+
+// ============================================================
+// 11) HOLIDAYS
+// ============================================================
+function addToGCal(dateStr, name) {
+  const d = dateStr.replace(/-/g, "");
+  const url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(name) + "&dates=" + d + "/" + d + "&details=" + encodeURIComponent("عطلة رسمية - المغرب");
+  window.open(url, "_blank");
+}
+function addAllHolidaysToGCal() {
+  FIXED_HOLIDAYS.forEach(h => {
+    const d = currentYear + pad2(h.month) + pad2(h.day);
+    const url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(h.name) + "&dates=" + d + "/" + d;
+    window.open(url, "_blank");
+  });
+}
+function editReligiousHoliday(i) {
+  const rel = state.religiousHolidays[currentYear] ? [...state.religiousHolidays[currentYear]] : [...(DEFAULT_RELIGIOUS[currentYear] || [])];
+  const h = rel[i]; if (!h) return;
+  const v = prompt('تاريخ "' + h.name + '" (YYYY-MM-DD):', h.date);
+  if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    rel[i] = { ...h, date: v };
+    state.religiousHolidays[currentYear] = rel;
+    cacheState(); renderHolidays(); showToast("✅");
+  }
+}
+function saveReligiousHolidays() { cacheState(); renderHolidays(); showToast("✅"); }
+
+// ============================================================
+// 12) REMINDER CHECK
+// ============================================================
+setInterval(() => {
+  if (state.reminder.enabled !== "on") return;
+  const n = new Date();
+  const parts = state.reminder.time.split(":").map(Number);
+  if (n.getHours() === parts[0] && n.getMinutes() === parts[1]) {
+    const key = n.getFullYear() + "-" + pad2(n.getMonth()+1) + "-" + pad2(n.getDate());
+    if (!state.attendance[key] && "Notification" in window && Notification.permission === "granted") {
+      new Notification("🔔 تذكير الحضور", { body: "لم تسجل حضورك اليوم!" });
+    }
+  }
+}, 60000);
+
+// ============================================================
+// 13) BOOT
+// ============================================================
+(function boot() {
+  loadCachedState();
+  renderAll();
+  // تسجيل Service Worker (اختياري — فقط إن وُجد)
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

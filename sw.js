@@ -1,11 +1,10 @@
-const CACHE = "wagecalc-v3";
+const CACHE = "wagecalc-v4";
 const ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/icons/icon-128.png",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png"
+  "/icon-192.png",
+  "/icon-512.png"
 ];
 
 self.addEventListener("install", e => {
@@ -26,7 +25,6 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-
   e.respondWith(
     fetch(e.request)
       .then(resp => {
@@ -42,15 +40,14 @@ self.addEventListener("fetch", e => {
   );
 });
 
-// دعم الإشعارات (Push)
 self.addEventListener("push", e => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch (_) { data = { body: e.data ? e.data.text() : "" }; }
   const title = data.title || "تذكير الحضور";
   const options = {
     body: data.body || "لم تقم بتسجيل الحضور اليوم",
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-128.png",
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
     data: { url: data.url || "/" }
   };
   e.waitUntil(self.registration.showNotification(title, options));

@@ -1,52 +1,66 @@
-const CACHE_NAME = "wagecalc-v2";
-const ASSETS_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-128.png",
-  "./icon-192.png",
-  "./icon-512.png"
+const CACHE = "wagecalc-v3";
+const ASSETS = [
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/icons/icon-128.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png"
 ];
 
-// 1. تثبيت ملفات التطبيق في ذاكرة الهاتف عند أول تشغيل
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+self.addEventListener("install", e => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-// 2. حذف الملفات القديمة وتفعيل الجديد
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
-// 3. تشغيل التطبيق بدون إنترنت (جلب الملفات من الذاكرة)
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse; // إذا كان الملف محفوظاً، استخدمه فوراً
-      }
-      return fetch(event.request).then((networkResponse) => {
-        // إذا تم جلبه من الإنترنت، احفظ نسخة منه للمرة القادمة
-        const responseCopy = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseCopy);
-        });
-        return networkResponse;
-      }).catch(() => {
-        // في حال انقطاع الإنترنت وعدم وجود الملف، لا تفعل شيئاً
-      });
-    })
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+
+  e.respondWith(
+    fetch(e.request)
+      .then(resp => {
+        const copy = resp.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        return resp;
+      })
+      .catch(() =>
+        caches.match(e.request).then(cached =>
+          cached || caches.match("/index.html")
+        )
+      )
   );
+});
+
+// دعم الإشعارات (Push)
+self.addEventListener("push", e => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (_) { data = { body: e.data ? e.data.text() : "" }; }
+  const title = data.title || "تذكير الحضور";
+  const options = {
+    body: data.body || "لم تقم بتسجيل الحضور اليوم",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-128.png",
+    data: { url: data.url || "/" }
+  };
+  e.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) { if (c.url.includes(url) && "focus" in c) return c.focus(); }
+    return clients.openWindow(url);
+  }));
 });

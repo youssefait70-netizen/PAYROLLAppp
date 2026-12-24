@@ -3,9 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#1e3a8a">
-<meta name="description" content="حاسبة الأجور المغربية: CNSS, AMO, CIMR, IR + تقويم حضور وعطل رسمية. تعمل بدون إنترنت ولا تجمع بيانات.">
-<title>مساعد الأجور المغربي</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="حاسبة الأجور المغربية الاحترافية: CNSS, AMO, CIMR, IR + تقويم حضور وعطل رسمية. تعمل بدون إنترنت ولا تجمع بيانات.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="مساعد الأجور المغربي — Ultimate">
+<meta property="og:description" content="حاسبة أجور مغربية احترافية تعمل بدون إنترنت.">
+<meta property="og:type" content="website">
+<title>مساعد الأجور المغربي — Ultimate 4.0</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <style>
@@ -14,50 +19,57 @@
     --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
     --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --warning: #d97706;
     --today-bg: #eff6ff; --today-border: #3b82f6;
+    --glass: rgba(255,255,255,0.85);
+    --shadow: 0 4px 18px rgba(15,23,42,0.08);
   }
   html[data-theme="dark"] {
     --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8;
     --border: #334155; --today-bg: #1e3a8a; --today-border: #60a5fa;
+    --glass: rgba(30,41,59,0.85);
+    --shadow: 0 4px 18px rgba(0,0,0,0.35);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 78px; transition: background 0.3s, color 0.3s; }
-  header { background: linear-gradient(135deg, var(--primary), #1d4ed8); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 50; padding-top: calc(14px + env(safe-area-inset-top)); }
+  body { background: var(--bg); color: var(--text); padding-bottom: 90px; transition: background 0.35s, color 0.35s; }
+  header { background: linear-gradient(135deg, #0f172a, #1e3a8a 60%, #312e81); color: #fff; padding: 14px 16px 18px; position: sticky; top: 0; z-index: 50; padding-top: calc(14px + env(safe-area-inset-top)); box-shadow: 0 6px 24px rgba(15,23,42,0.25); border-radius: 0 0 22px 22px; }
   .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  header h1 { font-size: 1.1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .header-actions { display: flex; align-items: center; gap: 6px; }
-  .badge { background: rgba(255,255,255,0.2); font-size: 0.68rem; padding: 3px 8px; border-radius: 12px; font-weight: 600; white-space: nowrap; }
-  .icon-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 32px; height: 32px; border-radius: 8px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .icon-btn:active { transform: scale(0.92); }
-  .date-bars { display: flex; gap: 8px; margin-top: 8px; }
-  .month-bar, .year-bar { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.14); border-radius: 8px; padding: 4px 10px; }
+  header h1 { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .badge { background: rgba(255,255,255,0.18); font-size: 0.66rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; border: 1px solid rgba(255,255,255,0.2); }
+  .icon-btn { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.18); color: #fff; width: 36px; height: 36px; border-radius: 12px; font-size: 1.05rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s, background 0.2s; }
+  .icon-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.3); }
+  .date-bars { display: flex; gap: 10px; margin-top: 14px; }
+  .month-bar, .year-bar { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 5px 10px; backdrop-filter: blur(8px); }
   .year-bar { flex: 1; }
   .month-bar { flex: 2; }
-  .month-bar button, .year-bar button { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .month-bar span, .year-bar span { font-weight: 700; font-size: 0.95rem; user-select: none; }
-  .container { max-width: 680px; margin: 0 auto; padding: 12px; }
+  .month-bar button, .year-bar button { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 30px; height: 30px; border-radius: 9px; font-size: 1.05rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  .month-bar button:active, .year-bar button:active { background: rgba(255,255,255,0.4); }
+  .month-bar span, .year-bar span { font-weight: 800; font-size: 0.98rem; user-select: none; }
+  .container { max-width: 720px; margin: 0 auto; padding: 14px 12px 24px; }
   .view { display: none; }
-  .view.active { display: block; animation: fadeIn 0.2s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  .quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
   .quick-stats.two { grid-template-columns: 1fr 1fr; }
-  .stat-card { background: var(--card); padding: 10px; border-radius: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
-  .stat-card .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-  .stat-card .val { font-size: 1.05rem; font-weight: 800; color: var(--primary); margin-top: 3px; }
+  .stat-card { background: var(--card); padding: 12px 10px; border-radius: 16px; text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .stat-card::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); opacity: 0.7; }
+  .stat-card .lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+  .stat-card .val { font-size: 1.08rem; font-weight: 900; color: var(--primary); margin-top: 4px; letter-spacing: -0.3px; }
   html[data-theme="dark"] .stat-card .val { color: #60a5fa; }
   .stat-card.net .val { color: var(--success); }
   .stat-card.leave .val { color: var(--accent); }
   .stat-card.ot .val { color: var(--warning); }
-  .cal-card { background: var(--card); border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border: 1px solid var(--border); }
-  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
-  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-  .day-cell { aspect-ratio: 1 / 1.12; border-radius: 10px; border: 1px solid var(--border); background: var(--today-bg); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 2px; cursor: pointer; position: relative; transition: transform 0.1s, border-color 0.2s; }
-  .day-cell:active { transform: scale(0.95); }
-  .day-cell.empty { background: transparent; border: none; cursor: default; }
-  .day-cell.today { border: 2px solid var(--today-border); background: var(--today-bg); box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+  .cal-card { background: var(--card); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 10px; }
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day-cell { aspect-ratio: 1 / 1.15; border-radius: 13px; border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 2px; cursor: pointer; position: relative; transition: transform 0.12s, box-shadow 0.2s, border-color 0.2s; }
+  .day-cell:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15,23,42,0.08); }
+  .day-cell:active { transform: scale(0.94); }
+  .day-cell.empty { background: transparent; border: none; cursor: default; box-shadow: none; }
+  .day-cell.today { border: 2px solid var(--today-border); background: var(--today-bg); box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
   .day-cell.today .day-num { color: var(--today-border); font-weight: 900; }
-  .day-num { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
-  .day-code { font-size: 0.72rem; font-weight: 800; padding: 2px 5px; border-radius: 6px; width: 90%; text-align: center; overflow: hidden; text-overflow: ellipsis; }
-  .note-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; position: absolute; top: 4px; right: 4px; }
+  .day-num { font-size: 0.74rem; font-weight: 800; color: var(--muted); }
+  .day-code { font-size: 0.68rem; font-weight: 900; padding: 2px 5px; border-radius: 7px; width: 92%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; position: absolute; top: 4px; right: 4px; box-shadow: 0 0 0 2px var(--card); }
   .c-shift { background: #dbeafe; color: #1e40af; } .c-night { background: #e0e7ff; color: #3730a3; } .c-ot { background: #fef3c7; color: #92400e; } .c-rest { background: #dcfce7; color: #166534; } .c-leave { background: #f3e8ff; color: #6b21a8; } .c-abs { background: #fee2e2; color: #991b1b; }
   html[data-theme="dark"] .c-shift { background: #1e3a8a; color: #bfdbfe; }
   html[data-theme="dark"] .c-night { background: #312e81; color: #c7d2fe; }
@@ -65,92 +77,118 @@
   html[data-theme="dark"] .c-rest { background: #14532d; color: #bbf7d0; }
   html[data-theme="dark"] .c-leave { background: #4c1d95; color: #e9d5ff; }
   html[data-theme="dark"] .c-abs { background: #7f1d1d; color: #fecaca; }
-  .legend-box { margin-top: 12px; background: var(--card); border-radius: 12px; padding: 12px; border: 1px solid var(--border); font-size: 0.78rem; }
-  .legend-box h3 { font-size: 0.85rem; margin-bottom: 8px; color: var(--primary); }
+  .legend-box { margin-top: 14px; background: var(--card); border-radius: 18px; padding: 14px; border: 1px solid var(--border); font-size: 0.78rem; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+  .legend-box h3 { font-size: 0.85rem; margin-bottom: 10px; color: var(--primary); display: flex; align-items: center; gap: 6px; }
   html[data-theme="dark"] .legend-box h3 { color: #60a5fa; }
-  .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
   .legend-item { display: flex; align-items: center; gap: 6px; }
-  .legend-tag { font-weight: 800; padding: 2px 6px; border-radius: 5px; font-size: 0.72rem; min-width: 42px; text-align: center; }
-  .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border); }
-  .card h2 { font-size: 0.95rem; color: var(--primary); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .legend-tag { font-weight: 900; padding: 2px 7px; border-radius: 7px; font-size: 0.7rem; min-width: 44px; text-align: center; }
+  .card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .card h2 { font-size: 0.95rem; color: var(--primary); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; align-items: center; gap: 6px; }
   html[data-theme="dark"] .card h2 { color: #60a5fa; }
-  .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 0.86rem; }
+  .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.86rem; }
   .pay-row:last-child { border-bottom: none; }
-  .pay-row.total { font-weight: 800; font-size: 0.95rem; border-top: 2px solid var(--border); border-bottom: none; padding-top: 10px; margin-top: 4px; }
-  .pay-row.net-final { background: #ecfdf5; padding: 12px; border-radius: 10px; color: #065f46; font-weight: 900; font-size: 1.05rem; margin-top: 8px; border: 1px solid #a7f3d0; }
+  .pay-row.total { font-weight: 900; font-size: 0.95rem; border-top: 2px solid var(--border); border-bottom: none; padding-top: 12px; margin-top: 6px; }
+  .pay-row.net-final { background: linear-gradient(135deg, #ecfdf5, #d1fae5); padding: 14px; border-radius: 14px; color: #065f46; font-weight: 900; font-size: 1.08rem; margin-top: 10px; border: 1px solid #a7f3d0; box-shadow: 0 4px 14px rgba(22,163,74,0.15); }
+  html[data-theme="dark"] .pay-row.net-final { background: linear-gradient(135deg, #064e3b, #065f46); color: #bbf7d0; border-color: #166534; }
   .neg { color: var(--danger); } .pos { color: var(--success); }
-  .bonus-input-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
-  .bonus-input-row input { width: 120px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; text-align: right; font-weight: 700; font-size: 0.9rem; background: var(--card); color: var(--text); }
-  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .summary-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
-  .summary-cell .lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
-  .summary-cell .val { font-size: 1rem; font-weight: 800; color: var(--primary); margin-top: 3px; }
+  .bonus-input-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border); }
+  .bonus-input-row input { width: 125px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; text-align: right; font-weight: 800; font-size: 0.9rem; background: var(--card); color: var(--text); }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .summary-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+  .summary-cell .lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+  .summary-cell .val { font-size: 1.05rem; font-weight: 900; color: var(--primary); margin-top: 4px; }
   html[data-theme="dark"] .summary-cell .val { color: #60a5fa; }
-  .variance-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 6px; font-size: 0.88rem; }
+  .variance-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 0.88rem; font-weight: 600; }
   .variance-box.match { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
   .variance-box.over { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
   .variance-box.under { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
-  .form-group { margin-bottom: 10px; }
-  .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
-  .form-group input, .form-group select { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--card); color: var(--text); }
-  .form-group input:focus, .form-group select:focus { border-color: var(--primary); outline: none; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+  .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; background: var(--card); color: var(--text); }
+  .form-group input:focus, .form-group select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .form-group input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn { display: inline-block; width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center; margin-top: 6px; transition: opacity 0.2s; }
-  .btn:active { opacity: 0.8; }
-  .btn-primary { background: var(--primary); color: #fff; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border: none; border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer; text-align: center; margin-top: 6px; transition: transform 0.12s, opacity 0.2s, box-shadow 0.2s; position: relative; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; box-shadow: 0 4px 14px rgba(30,58,138,0.25); }
   .btn-outline { background: var(--card); color: var(--primary); border: 1.5px solid var(--primary); }
   html[data-theme="dark"] .btn-outline { color: #60a5fa; border-color: #60a5fa; }
   .btn-danger { background: #fee2e2; color: var(--danger); }
   html[data-theme="dark"] .btn-danger { background: #7f1d1d; color: #fecaca; }
-  nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; border-top: 1px solid var(--border); padding: 8px 0 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
-  .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; }
-  .nav-btn.active { color: var(--primary); }
-  html[data-theme="dark"] .nav-btn.active { color: #60a5fa; }
-  .nav-icon { font-size: 1.25rem; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+  .btn .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; display: none; }
+  .btn.loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--glass); backdrop-filter: blur(14px); display: flex; justify-content: space-around; border-top: 1px solid var(--border); padding: 8px 6px 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60; box-shadow: 0 -4px 20px rgba(15,23,42,0.08); }
+  .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.7rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; padding: 6px 0; border-radius: 12px; transition: background 0.2s, color 0.2s; }
+  .nav-btn.active { color: var(--primary); background: rgba(59,130,246,0.1); }
+  html[data-theme="dark"] .nav-btn.active { color: #60a5fa; background: rgba(96,165,250,0.12); }
+  .nav-icon { font-size: 1.3rem; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
   .modal-backdrop.open { display: flex; }
-  .modal-sheet { background: var(--card); width: 100%; max-width: 680px; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; animation: slideUp 0.2s ease; }
+  .modal-sheet { background: var(--card); width: 100%; max-width: 720px; border-radius: 24px 24px 0 0; padding: 20px 16px 26px; padding-bottom: calc(26px + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto; animation: slideUp 0.25s cubic-bezier(.2,.9,.3,1); box-shadow: 0 -10px 40px rgba(15,23,42,0.25); }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .modal-header h3 { font-size: 1rem; color: var(--primary); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-header h3 { font-size: 1.02rem; color: var(--primary); font-weight: 800; }
   html[data-theme="dark"] .modal-header h3 { color: #60a5fa; }
-  .close-btn { background: var(--bg); border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; color: var(--text); }
-  .code-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
-  .code-opt { padding: 8px 4px; border-radius: 9px; border: 1.5px solid var(--border); text-align: center; cursor: pointer; background: var(--card); }
-  .code-opt.selected { border-color: var(--primary); background: var(--today-bg); }
-  .code-opt strong { display: block; font-size: 0.88rem; }
-  .code-opt span { display: block; font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
-  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); align-items: center; gap: 10px; }
-  .toast button { background: #3b82f6; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.78rem; }
-  .sync-status { font-size: 0.7rem; color: var(--muted); text-align: center; margin-top: 6px; }
+  .close-btn { background: var(--bg); border: none; width: 34px; height: 34px; border-radius: 50%; font-weight: bold; cursor: pointer; color: var(--text); font-size: 1rem; }
+  .code-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .code-opt { padding: 9px 5px; border-radius: 12px; border: 1.5px solid var(--border); text-align: center; cursor: pointer; background: var(--card); transition: border-color 0.2s, background 0.2s, transform 0.1s; }
+  .code-opt:active { transform: scale(0.95); }
+  .code-opt.selected { border-color: var(--primary); background: var(--today-bg); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .code-opt strong { display: block; font-size: 0.88rem; font-weight: 900; }
+  .code-opt span { display: block; font-size: 0.66rem; color: var(--muted); margin-top: 3px; }
+  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; z-index: 200; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25); align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.12); }
+  .toast button { background: #3b82f6; color: #fff; border: none; padding: 5px 12px; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 0.78rem; }
+  .sync-status { font-size: 0.7rem; color: var(--muted); text-align: center; margin-top: 8px; font-weight: 600; }
   .sync-status.synced { color: var(--success); }
-  .holiday-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+  .holiday-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
   .holiday-item:last-child { border-bottom: none; }
-  .holiday-date { font-weight: 700; color: var(--primary); min-width: 90px; }
+  .holiday-date { font-weight: 800; color: var(--primary); min-width: 92px; }
   html[data-theme="dark"] .holiday-date { color: #60a5fa; }
-  .holiday-name { flex: 1; margin: 0 8px; }
-  .holiday-actions { display: flex; gap: 4px; }
-  .holiday-gcal { background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
-  .holiday-edit { background: #fef3c7; color: #92400e; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
-  .info-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 10px 12px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 10px; line-height: 1.5; }
-  html[data-theme="dark"] .info-banner { background: #1e3a8a; border-color: #1d4ed8; color: #bfdbfe; }
-  .info-banner strong { font-weight: 800; }
-  .month-summary-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .m-badge { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 12px; border: 1px solid var(--border); }
+  .holiday-name { flex: 1; margin: 0 8px; font-weight: 600; }
+  .holiday-actions { display: flex; gap: 5px; }
+  .holiday-gcal { background: #e0f2fe; color: #0369a1; border: none; border-radius: 8px; padding: 5px 9px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+  .holiday-edit { background: #fef3c7; color: #92400e; border: none; border-radius: 8px; padding: 5px 9px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+  .info-banner { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 14px; border-radius: 14px; font-size: 0.78rem; margin-bottom: 12px; line-height: 1.6; font-weight: 500; }
+  html[data-theme="dark"] .info-banner { background: linear-gradient(135deg, #1e3a8a, #1e40af); border-color: #1d4ed8; color: #bfdbfe; }
+  .info-banner strong { font-weight: 900; }
+  .month-summary-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .m-badge { font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
   .m-badge.al { background: #f3e8ff; color: #6b21a8; }
   .m-badge.rest { background: #dcfce7; color: #166534; }
   .m-badge.ot { background: #fef3c7; color: #92400e; }
   .m-badge.abs { background: #fee2e2; color: #991b1b; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+  .kpi-card .k-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+  .kpi-card .k-val { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin-top: 4px; }
+  html[data-theme="dark"] .kpi-card .k-val { color: #60a5fa; }
+  .kpi-card .k-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 999px; transition: width 0.5s ease; }
 
-  /* PRINT STYLES */
+  /* Onboarding */
+  .onboard-step { display: none; text-align: center; padding: 10px 0; }
+  .onboard-step.active { display: block; animation: fadeIn 0.3s ease; }
+  .onboard-emoji { font-size: 3.2rem; margin-bottom: 10px; }
+  .onboard-title { font-size: 1.1rem; font-weight: 900; color: var(--primary); margin-bottom: 8px; }
+  html[data-theme="dark"] .onboard-title { color: #60a5fa; }
+  .onboard-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+  .onboard-dots { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
+  .onboard-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.2s, transform 0.2s; }
+  .onboard-dot.active { background: var(--primary); transform: scale(1.2); }
+
   @media print {
     body { padding: 0; background: #fff; color: #000; }
-    header, nav.bottom-nav, .no-print, .btn, .bonus-input-row input { display: none !important; }
+    header, nav.bottom-nav, .no-print, .btn, .bonus-input-row input, #dayModal, .toast { display: none !important; }
     .container { max-width: 100%; padding: 0; }
     .view { display: none !important; }
     #view-payslip { display: block !important; }
-    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
-    .pay-row.net-final { background: #fff; border: 2px solid #000; }
+    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; border-radius: 0; }
+    .pay-row.net-final { background: #fff !important; border: 2px solid #000; color: #000 !important; }
+    .kpi-grid { display: none !important; }
   }
 </style>
 </head>
@@ -160,7 +198,7 @@
 
 <header>
   <div class="header-top">
-    <h1>مساعد الأجور المغربي <span class="badge" id="storageStatus">محلي</span></h1>
+    <h1>💼 مساعد الأجور <span class="badge" id="storageStatus">محلي</span></h1>
     <div class="header-actions">
       <button class="icon-btn" onclick="goToday()" title="اليوم" aria-label="اليوم">📍</button>
       <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
@@ -191,7 +229,7 @@
       <div class="stat-card leave"><div class="lbl">رصيد الإجازات</div><div class="val" id="statLeave">0.0 d</div></div>
     </div>
     <div class="quick-stats two">
-      <div class="stat-card net"><div class="lbl">صافي تقديري</div><div class="val" id="statNetPay">0.00 MAD</div></div>
+      <div class="stat-card net"><div class="lbl">صافي تقديري</div><div class="val" id="statNetPay">0.00 درهم</div></div>
       <div class="stat-card ot"><div class="lbl">ساعات إضافية</div><div class="val" id="statOTHours">0.00h</div></div>
     </div>
     <div class="cal-card">
@@ -202,24 +240,36 @@
       <div id="monthBadges" class="month-summary-badges"></div>
       <div id="syncIndicator" class="sync-status synced">💾 يُحفظ محلياً على جهازك</div>
     </div>
-    <div class="legend-box"><h3>أكواد الورديات والحضور</h3><div class="legend-grid" id="legendGrid"></div></div>
+    <div class="legend-box"><h3>🎨 أكواد الورديات والحضور</h3><div class="legend-grid" id="legendGrid"></div></div>
   </section>
 
   <section id="view-payslip" class="view">
+    <div class="kpi-grid no-print">
+      <div class="kpi-card">
+        <div class="k-lbl">الصافي المستحق</div>
+        <div class="k-val" id="kpiNet">0.00 درهم</div>
+        <div class="k-sub" id="kpiNetSub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="k-lbl">نسبة الاقتطاعات</div>
+        <div class="k-val" id="kpiDedPct">0%</div>
+        <div class="progress-bar"><div class="progress-fill" id="kpiDedBar" style="width:0%"></div></div>
+      </div>
+    </div>
     <div class="card">
-      <h2>تفصيل قسيمة الأجر</h2>
-      <div class="bonus-input-row no-print"><label style="font-size:0.84rem;font-weight:700;">منحة الحضور (درهم):</label><input type="number" id="monthBonusInput" step="10" onchange="saveMonthBonus()"></div>
+      <h2>💵 تفصيل قسيمة الأجر</h2>
+      <div class="bonus-input-row no-print"><label style="font-size:0.84rem;font-weight:700;">منحة الحضور (درهم):</label><input type="number" id="monthBonusInput" min="0" step="10" onchange="saveMonthBonus()"></div>
       <div class="bonus-input-row no-print"><label style="font-size:0.84rem;font-weight:700;">تسوية رجعية (درهم):</label><input type="number" id="monthAdjInput" step="0.01" onchange="saveMonthAdj()"></div>
       <div id="earningsList"></div>
     </div>
-    <div class="card"><h2>الاقتطاعات</h2><div id="deductionsList"></div></div>
+    <div class="card"><h2>➖ الاقتطاعات</h2><div id="deductionsList"></div></div>
     <div class="card no-print">
-      <h2>مقارنة الراتب بالبنك</h2>
-      <div class="bonus-input-row"><label style="font-size:0.84rem;font-weight:700;">المبلغ الفعلي في البنك (درهم):</label><input type="number" id="bankAmountInput" step="0.01" onchange="saveBankAmount()" placeholder="0.00"></div>
+      <h2>🏦 مقارنة الراتب بالبنك</h2>
+      <div class="bonus-input-row"><label style="font-size:0.84rem;font-weight:700;">المبلغ الفعلي في البنك (درهم):</label><input type="number" id="bankAmountInput" min="0" step="0.01" onchange="saveBankAmount()" placeholder="0.00"></div>
       <div id="varianceResult" class="variance-box">أدخل المبلغ الفعلي المستلم للمقارنة.</div>
     </div>
     <div class="card">
-      <h2>الملخص السنوي</h2>
+      <h2>📊 الملخص السنوي</h2>
       <div class="summary-grid" id="annualSummaryGrid"></div>
     </div>
     <div class="grid-2 no-print">
@@ -230,12 +280,12 @@
 
   <section id="view-holidays" class="view">
     <div class="card">
-      <h2>العطل الرسمية</h2>
+      <h2>🎉 العطل الرسمية</h2>
       <div id="holidaysList"></div>
       <button class="btn btn-outline" onclick="addAllHolidaysToGCal()" style="margin-top:12px;">إضافة الكل إلى Google Calendar</button>
     </div>
     <div class="card">
-      <h2>الأعياد الدينية (تواريخ قابلة للتعديل)</h2>
+      <h2>🕌 الأعياد الدينية (قابلة للتعديل)</h2>
       <div id="religiousList"></div>
       <button class="btn btn-primary" onclick="saveReligiousHolidays()">حفظ تواريخ الأعياد</button>
     </div>
@@ -243,19 +293,19 @@
 
   <section id="view-settings" class="view">
     <div class="card">
-      <h2>بياناتي</h2>
-      <div class="form-group"><label>اسمك الكامل (يظهر على القسيمة)</label><input type="text" id="empNameInput" onchange="saveEmployeeName()" placeholder="مثال: محمد العلوي"></div>
+      <h2>👤 بياناتي</h2>
+      <div class="form-group"><label>اسمك الكامل (يظهر على القسيمة)</label><input type="text" id="empNameInput" onchange="saveEmployeeName()" placeholder="مثال: محمد العلوي" maxlength="60"></div>
       <button class="btn btn-danger" onclick="clearEmployeeName()" style="margin-top:6px;">🗑️ مسح الاسم</button>
     </div>
 
     <div class="card" id="installCard" style="display:none;">
-      <h2>تثبيت التطبيق</h2>
+      <h2>📲 تثبيت التطبيق</h2>
       <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">ثبّت التطبيق على شاشة هاتفك الرئيسية ليعمل كتطبيق مستقل.</p>
       <button class="btn btn-primary" onclick="installApp()">📲 تثبيت التطبيق</button>
     </div>
 
     <div class="card">
-      <h2>المظهر</h2>
+      <h2>🎨 المظهر</h2>
       <div class="grid-2">
         <button class="btn btn-outline" onclick="setTheme('light')">☀️ فاتح</button>
         <button class="btn btn-outline" onclick="setTheme('dark')">🌙 ليلي</button>
@@ -263,7 +313,7 @@
     </div>
 
     <div class="card">
-      <h2>تذكير الحضور اليومي</h2>
+      <h2>🔔 تذكير الحضور اليومي</h2>
       <div class="grid-2">
         <div class="form-group">
           <label>تفعيل التنبيه</label>
@@ -281,45 +331,53 @@
     </div>
 
     <div class="card">
-      <h2>إعدادات الإجازات السنوية</h2>
+      <h2>🏖️ إعدادات الإجازات السنوية</h2>
       <div class="grid-2">
-        <div class="form-group"><label>الرصيد الافتتاحي</label><input type="number" step="0.5" id="cfg_LEAVE_OPENING" onchange="saveLeaveSettings()"></div>
-        <div class="form-group"><label>الاكتساب (يوم/شهر)</label><input type="number" step="0.1" id="cfg_LEAVE_ACCRUAL" onchange="saveLeaveSettings()"></div>
+        <div class="form-group"><label>الرصيد الافتتاحي</label><input type="number" min="0" step="0.5" id="cfg_LEAVE_OPENING" onchange="saveLeaveSettings()"></div>
+        <div class="form-group"><label>الاكتساب (يوم/شهر)</label><input type="number" min="0" step="0.1" id="cfg_LEAVE_ACCRUAL" onchange="saveLeaveSettings()"></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>معلمات الأجور (قابلة للتعديل)</h2>
+      <h2>⚙️ معلمات الأجور (قابلة للتعديل)</h2>
       <div class="info-banner" style="margin-bottom:10px;">القيم الافتراضية مطابقة لقانون الضمان الاجتماعي المغربي 2025. عدّلها فقط إذا كنت تعرف ما تفعل.</div>
       <div class="grid-2">
-        <div class="form-group"><label>أجر الساعة</label><input type="number" id="cfg_RATE_HR" step="0.01" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>ساعات الوردية (8س)</label><input type="number" id="cfg_HRS_DAY" step="0.01" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>ساعات الوردية (12س)</label><input type="number" id="cfg_HRS_12" step="0.01" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>الأقدمية (%)</label><input type="number" id="cfg_SENIORITY" step="0.1" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>علاوة الليل (%)</label><input type="number" id="cfg_NIGHT_PCT" step="0.1" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>أجر الساعة</label><input type="number" min="0" step="0.01" id="cfg_RATE_HR" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>ساعات الوردية (8س)</label><input type="number" min="0" step="0.01" id="cfg_HRS_DAY" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>ساعات الوردية (12س)</label><input type="number" min="0" step="0.01" id="cfg_HRS_12" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>الأقدمية (%)</label><input type="number" min="0" max="100" step="0.1" id="cfg_SENIORITY" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>علاوة الليل (%)</label><input type="number" min="0" max="100" step="0.1" id="cfg_NIGHT_PCT" onchange="saveConfigSettings()"></div>
       </div>
       <div class="form-group" style="margin-top:15px;border-top:1px dashed var(--border);padding-top:10px;"><label>الاقتطاعات</label></div>
       <div class="grid-2">
-        <div class="form-group"><label>CNSS (%)</label><input type="number" id="cfg_CNSS_RATE" step="0.01" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>AMO (%)</label><input type="number" id="cfg_AMO_RATE" step="0.01" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>CIMR (%)</label><input type="number" id="cfg_CIMR_RATE" step="0.01" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>تأمين جماعي (%)</label><input type="number" id="cfg_ASSUR_GRP_RATE" step="0.0001" onchange="saveConfigSettings()"></div>
-        <div class="form-group"><label>تسبيق 20 (درهم)</label><input type="number" id="cfg_ACOMPTE_20" step="1" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>CNSS (%)</label><input type="number" min="0" max="100" step="0.01" id="cfg_CNSS_RATE" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>AMO (%)</label><input type="number" min="0" max="100" step="0.01" id="cfg_AMO_RATE" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>CIMR (%)</label><input type="number" min="0" max="100" step="0.01" id="cfg_CIMR_RATE" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>تأمين جماعي (%)</label><input type="number" min="0" max="100" step="0.0001" id="cfg_ASSUR_GRP_RATE" onchange="saveConfigSettings()"></div>
+        <div class="form-group"><label>تسبيق 20 (درهم)</label><input type="number" min="0" step="1" id="cfg_ACOMPTE_20" onchange="saveConfigSettings()"></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>النسخ الاحتياطي</h2>
+      <h2>💾 النسخ الاحتياطي</h2>
       <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">صدّر نسخة من بياناتك إلى ملف JSON للاحتفاظ بها، أو استوردها على جهاز آخر.</p>
-      <button class="btn btn-outline" onclick="exportBackup()">📤 تصدير JSON</button>
+      <button class="btn btn-outline" onclick="exportBackup()" id="btnExport">📤 تصدير JSON</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
       <button class="btn btn-outline" onclick="document.getElementById('importFile').click()" style="margin-top:6px;">📥 استيراد JSON</button>
     </div>
 
     <div class="card">
-      <h2>حول التطبيق</h2>
+      <h2>🧪 أدوات تجريبية</h2>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">أدوات لاختبار التطبيق: تحميل بيانات تجريبية، نسخ شهر، أو إعادة عرض شاشة الترحيب.</p>
+      <button class="btn btn-outline" onclick="loadDemoData()" id="btnDemo">🧪 تحميل بيانات تجريبية</button>
+      <button class="btn btn-outline" onclick="copyLastMonthAttendance()" style="margin-top:6px;">📋 نسخ حضور الشهر السابق</button>
+      <button class="btn btn-outline" onclick="showOnboarding()" style="margin-top:6px;">👋 إعادة عرض شاشة الترحيب</button>
+    </div>
+
+    <div class="card">
+      <h2>ℹ️ حول التطبيق</h2>
       <p style="font-size:0.82rem;line-height:1.7;color:var(--muted);">
-        <strong>مساعد الأجور المغربي</strong> — الإصدار 2.1<br>
+        <strong>مساعد الأجور المغربي — Ultimate</strong> — الإصدار 4.0<br>
         حاسبة تقديرية للأجر الصافي وفق قواعد CNSS و AMO و CIMR و IR.<br><br>
         ⚠️ <strong>تنبيه:</strong> الأرقام استرشادية. استشر محاسبك للحصول على القيم الرسمية.<br><br>
         خصوصية كاملة: لا إنترنت، لا إعلانات، لا جمع بيانات.
@@ -331,7 +389,7 @@
 
 <nav class="bottom-nav" id="mainNav">
   <button class="nav-btn active" data-view="calendar" onclick="switchView('calendar', this)"><span class="nav-icon">📅</span><span>التقويم</span></button>
-  <button class="nav-btn" data-view="payslip" onclick="switchView('payslip', this)"><span class="nav-icon">💵</span><span>قسيمة الأجر</span></button>
+  <button class="nav-btn" data-view="payslip" onclick="switchView('payslip', this)"><span class="nav-icon">💵</span><span>القسيمة</span></button>
   <button class="nav-btn" data-view="holidays" onclick="switchView('holidays', this)"><span class="nav-icon">🎉</span><span>العطل</span></button>
   <button class="nav-btn" data-view="settings" onclick="switchView('settings', this)"><span class="nav-icon">⚙️</span><span>الإعدادات</span></button>
 </nav>
@@ -351,19 +409,52 @@
   </div>
 </div>
 
+<!-- Onboarding Modal -->
+<div id="onboardingModal" class="modal-backdrop" onclick="if(event.target===this)closeOnboarding()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>👋 مرحباً بك</h3><button class="close-btn" onclick="closeOnboarding()">✕</button></div>
+
+    <div class="onboard-step active" data-step="1">
+      <div class="onboard-emoji">💼</div>
+      <div class="onboard-title">مساعد الأجور المغربي</div>
+      <div class="onboard-desc">حاسبة تقديرية للأجر الصافي وفق قواعد CNSS و AMO و CIMR و IR، مع تقويم حضور وعطل رسمية. تعمل بدون إنترنت.</div>
+    </div>
+
+    <div class="onboard-step" data-step="2">
+      <div class="onboard-emoji">👤</div>
+      <div class="onboard-title">ابدأ ببياناتك</div>
+      <div class="onboard-desc">اكتب اسمك الكامل في الإعدادات أولاً، ثم اضغط على أي يوم في التقويم لتسجيل ورديتك.</div>
+    </div>
+
+    <div class="onboard-step" data-step="3">
+      <div class="onboard-emoji">💾</div>
+      <div class="onboard-title">خصوصية كاملة</div>
+      <div class="onboard-desc">كل بياناتك تُحفظ محلياً على جهازك فقط. لا خادم، لا إعلانات، لا جمع بيانات. صدّر نسخاً احتياطية بشكل دوري.</div>
+    </div>
+
+    <div class="onboard-dots">
+      <div class="onboard-dot active" data-dot="1"></div>
+      <div class="onboard-dot" data-dot="2"></div>
+      <div class="onboard-dot" data-dot="3"></div>
+    </div>
+
+    <div class="grid-2">
+      <button class="btn btn-outline" onclick="onboardPrev()" id="onboardPrevBtn" style="display:none;">السابق</button>
+      <button class="btn btn-primary" onclick="onboardNext()" id="onboardNextBtn">التالي</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 // ============================================================
-// 1) SAFE HELPERS & CURRENCY
+// 1) HELPERS
 // ============================================================
 function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 function fmt(n) {
   const v = Number.isFinite(n) ? n : 0;
-  try {
-    return new Intl.NumberFormat("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
-  } catch (e) {
-    return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
+  try { return new Intl.NumberFormat("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
+  catch (e) { return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 }
 function fmtMAD(n) { return fmt(n) + " درهم"; }
 function safeFloat(v, f = 0) { const n = parseFloat(v); return Number.isFinite(n) ? n : f; }
@@ -381,7 +472,20 @@ function showToast(msg, actionLabel, actionFn) {
   }
   el.style.display = "flex";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.style.display = "none", actionLabel ? 5000 : 2200);
+  toastTimer = setTimeout(() => el.style.display = "none", actionLabel ? 6000 : 2400);
+}
+
+function withLoading(btnId, fn) {
+  const btn = document.getElementById(btnId);
+  if (!btn) { fn(); return; }
+  btn.classList.add("loading");
+  btn.disabled = true;
+  setTimeout(() => {
+    try { fn(); } finally {
+      btn.classList.remove("loading");
+      btn.disabled = false;
+    }
+  }, 250);
 }
 
 // ============================================================
@@ -433,6 +537,7 @@ let tempSelectedCode = "";
 let lastUsedCode = localStorage.getItem("last_used_code") || "";
 let empName = localStorage.getItem("emp_name") || "";
 let deferredInstallPrompt = null;
+let onboardStep = 1;
 
 let state = {
   config: { ...DEFAULT_CONFIG },
@@ -440,7 +545,8 @@ let state = {
   leave: { opening: 18, accrual: 1.5, resetMonth: 0 },
   reminder: { enabled: "off", time: "20:00" },
   religiousHolidays: {},
-  theme: "light"
+  theme: "light",
+  onboarded: false
 };
 
 function cacheState() {
@@ -461,27 +567,18 @@ function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   const btn = document.getElementById("themeBtn");
   if (btn) btn.textContent = t === "dark" ? "☀️" : "🌙";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#0f172a" : "#1e3a8a");
 }
-function setTheme(t) {
-  state.theme = t; cacheState(); applyTheme(t);
-  showToast(t === "dark" ? "🌙 الوضع الليلي" : "☀️ الوضع الفاتح");
-}
-function toggleTheme() {
-  setTheme(state.theme === "dark" ? "light" : "dark");
-}
+function setTheme(t) { state.theme = t; cacheState(); applyTheme(t); showToast(t === "dark" ? "🌙 الوضع الليلي" : "☀️ الوضع الفاتح"); }
+function toggleTheme() { setTheme(state.theme === "dark" ? "light" : "dark"); }
 
 // ============================================================
 // 5) NAVIGATION
 // ============================================================
 function changeMonth(d) { currentMonth += d; if (currentMonth < 0) { currentMonth = 11; currentYear--; } else if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderAll(); }
 function changeYear(d) { currentYear += d; renderAll(); }
-function goToday() {
-  const d = new Date();
-  currentYear = d.getFullYear();
-  currentMonth = d.getMonth();
-  renderAll();
-  showToast("📍 عدنا إلى اليوم");
-}
+function goToday() { const d = new Date(); currentYear = d.getFullYear(); currentMonth = d.getMonth(); renderAll(); showToast("📍 عدنا إلى اليوم"); }
 
 function switchView(v, btn) {
   document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
@@ -492,6 +589,7 @@ function switchView(v, btn) {
   if (v === "payslip") renderPayslip();
   if (v === "holidays") renderHolidays();
   if (v === "settings") loadSettingsForm();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // ============================================================
@@ -505,8 +603,7 @@ function renderAll() {
   if (yEl) yEl.textContent = currentYear;
   const nameInput = document.getElementById("empNameInput");
   if (nameInput) nameInput.value = empName || "";
-  renderLegend(); renderCalendar(); calculateAndRenderStats(); loadSettingsForm();
-  renderMonthBadges();
+  renderLegend(); renderCalendar(); calculateAndRenderStats(); loadSettingsForm(); renderMonthBadges();
 }
 
 function renderLegend() {
@@ -536,7 +633,7 @@ function renderCalendar() {
     cell.onclick = () => openDayModal(d);
     cell.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDayModal(d); } };
 
-    let codeHtml = '<div class="day-code" style="color:var(--muted);opacity:.5;">—</div>';
+    let codeHtml = '<div class="day-code" style="color:var(--muted);opacity:.45;">—</div>';
     if (entry && entry.code) {
       const meta = CODES_MAP.get(entry.code) || { cat: "c-shift" };
       codeHtml = '<div class="day-code ' + meta.cat + '">' + esc(entry.code) + '</div>';
@@ -623,9 +720,7 @@ function openDayModal(day) {
   if (lastUsedCode && CODES_MAP.has(lastUsedCode)) {
     repeatWrap.style.display = "block";
     document.getElementById("lastCodeLabel").textContent = lastUsedCode + " - " + (CODES_MAP.get(lastUsedCode).name || "");
-  } else {
-    repeatWrap.style.display = "none";
-  }
+  } else repeatWrap.style.display = "none";
 
   document.getElementById("codePicker").innerHTML = CODES.map(c =>
     '<div class="code-opt ' + (tempSelectedCode === c.code ? 'selected' : '') + '" onclick="selectCodeOption(\'' + c.code + '\', this)"><strong>' + esc(c.code) + '</strong><span>' + esc(c.name) + '</span></div>'
@@ -643,10 +738,8 @@ function repeatLastCode() {
   document.querySelectorAll(".code-opt").forEach(o => o.classList.remove("selected"));
   const opts = document.querySelectorAll(".code-opt");
   for (const o of opts) {
-    if (o.querySelector("strong") && o.querySelector("strong").textContent === lastUsedCode) {
-      o.classList.add("selected");
-      break;
-    }
+    const s = o.querySelector("strong");
+    if (s && s.textContent === lastUsedCode) { o.classList.add("selected"); break; }
   }
 }
 function closeModal(e) { if (!e || e.target.id === "dayModal") document.getElementById("dayModal").classList.remove("open"); }
@@ -654,13 +747,15 @@ function closeModal(e) { if (!e || e.target.id === "dayModal") document.getEleme
 function saveDayEntry() {
   const key = currentYear + "-" + pad2(currentMonth + 1) + "-" + pad2(selectedDay);
   const note = (document.getElementById("dayNoteInput").value.trim() || "").slice(0, 100);
-  if (!tempSelectedCode && !note) {
-    showToast("⚠️ اختر كوداً أو اكتب ملاحظة");
-    return;
-  }
+  if (!tempSelectedCode && !note) { showToast("⚠️ اختر كوداً أو اكتب ملاحظة"); return; }
+  const prev = state.attendance[key] ? { ...state.attendance[key] } : null;
   state.attendance[key] = { code: tempSelectedCode, note };
   if (tempSelectedCode) { lastUsedCode = tempSelectedCode; localStorage.setItem("last_used_code", lastUsedCode); }
-  cacheState(); closeModal(); renderAll(); showToast("✅ تم الحفظ");
+  cacheState(); closeModal(); renderAll();
+  showToast("✅ تم الحفظ", "تراجع", () => {
+    if (prev) state.attendance[key] = prev; else delete state.attendance[key];
+    cacheState(); renderAll(); showToast("↩️ تم التراجع");
+  });
 }
 
 function clearDayEntry() {
@@ -668,14 +763,8 @@ function clearDayEntry() {
   const backup = state.attendance[key] ? { ...state.attendance[key] } : null;
   delete state.attendance[key];
   cacheState(); closeModal(); renderAll();
-  if (backup) {
-    showToast("🗑️ تم المسح", "تراجع", () => {
-      state.attendance[key] = backup;
-      cacheState(); renderAll(); showToast("↩️ تم التراجع");
-    });
-  } else {
-    showToast("🗑️ تم المسح");
-  }
+  if (backup) showToast("🗑️ تم المسح", "تراجع", () => { state.attendance[key] = backup; cacheState(); renderAll(); showToast("↩️ تم التراجع"); });
+  else showToast("🗑️ تم المسح");
 }
 
 // ============================================================
@@ -766,6 +855,12 @@ function renderPayslip() {
   const bonusInp = document.getElementById("monthBonusInput"); if (bonusInp) bonusInp.value = res.attendanceBonus;
   const adjInp = document.getElementById("monthAdjInput"); if (adjInp) adjInp.value = res.adj;
 
+  const kpiNet = document.getElementById("kpiNet"); if (kpiNet) kpiNet.textContent = fmtMAD(res.netPay);
+  const kpiNetSub = document.getElementById("kpiNetSub"); if (kpiNetSub) kpiNetSub.textContent = "الإجمالي: " + fmtMAD(res.grossPay);
+  const dedPct = res.grossPay > 0 ? (res.totalDed / res.grossPay * 100) : 0;
+  const kpiDedPct = document.getElementById("kpiDedPct"); if (kpiDedPct) kpiDedPct.textContent = dedPct.toFixed(1) + "%";
+  const kpiDedBar = document.getElementById("kpiDedBar"); if (kpiDedBar) kpiDedBar.style.width = Math.min(100, dedPct) + "%";
+
   const earn = document.getElementById("earningsList");
   if (earn) earn.innerHTML =
     '<div class="pay-row"><span>الأجر الأساسي (' + res.totalPaidHours.toFixed(2) + 'h)</span><span class="pos">' + fmtMAD(res.basePay) + '</span></div>' +
@@ -789,48 +884,36 @@ function renderPayslip() {
   const bankInp = document.getElementById("bankAmountInput"); if (bankInp) bankInp.value = bankVal !== undefined ? bankVal : "";
   renderVariance(res.netPay);
 
-  let aNet = 0, aGross = 0, aHours = 0;
-  for (let m = 0; m < 12; m++) {
-    const r = calculateMonth(currentYear, m);
-    aNet += r.netPay; aGross += r.grossPay; aHours += r.totalPaidHours;
-  }
+  let aNet = 0, aGross = 0, aHours = 0, aDed = 0, aOT = 0;
+  for (let m = 0; m < 12; m++) { const r = calculateMonth(currentYear, m); aNet += r.netPay; aGross += r.grossPay; aHours += r.totalPaidHours; aDed += r.totalDed; aOT += r.otHours; }
   const sum = document.getElementById("annualSummaryGrid");
   if (sum) sum.innerHTML =
     '<div class="summary-cell"><div class="lbl">صافي سنوي</div><div class="val">' + fmt(aNet) + '</div><div class="lbl">درهم</div></div>' +
     '<div class="summary-cell"><div class="lbl">إجمالي سنوي</div><div class="val">' + fmt(aGross) + '</div><div class="lbl">درهم</div></div>' +
-    '<div class="summary-cell"><div class="lbl">ساعات العمل</div><div class="val">' + aHours.toFixed(1) + '</div><div class="lbl">h</div></div>';
+    '<div class="summary-cell"><div class="lbl">إجمالي الاقتطاعات</div><div class="val">' + fmt(aDed) + '</div><div class="lbl">درهم</div></div>' +
+    '<div class="summary-cell"><div class="lbl">ساعات العمل</div><div class="val">' + aHours.toFixed(1) + '</div><div class="lbl">h</div></div>' +
+    '<div class="summary-cell"><div class="lbl">إجمالي الإضافي</div><div class="val">' + aOT.toFixed(1) + '</div><div class="lbl">h</div></div>';
 }
 
 function renderVariance(netPay) {
   const el = document.getElementById("varianceResult"); if (!el) return;
   const bankVal = state.bankAmounts[currentYear + "-" + currentMonth];
-  if (bankVal === undefined || bankVal === "" || isNaN(bankVal)) {
-    el.className = "variance-box";
-    el.textContent = "أدخل المبلغ الفعلي للمقارنة.";
-    return;
-  }
+  if (bankVal === undefined || bankVal === "" || isNaN(bankVal)) { el.className = "variance-box"; el.textContent = "أدخل المبلغ الفعلي للمقارنة."; return; }
   const diff = bankVal - netPay;
   const pct = netPay > 0 ? ((Math.abs(diff) / netPay) * 100).toFixed(1) : "0.0";
-  if (Math.abs(diff) < 0.01) {
-    el.className = "variance-box match";
-    el.textContent = "تطابق تام ✓";
-  } else if (diff > 0) {
-    el.className = "variance-box over";
-    el.textContent = "فائض: +" + fmt(Math.abs(diff)) + " درهم (" + pct + "%)";
-  } else {
-    el.className = "variance-box under";
-    el.textContent = "نقص: -" + fmt(Math.abs(diff)) + " درهم (" + pct + "%)";
-  }
+  if (Math.abs(diff) < 0.01) { el.className = "variance-box match"; el.textContent = "تطابق تام ✓"; }
+  else if (diff > 0) { el.className = "variance-box over"; el.textContent = "فائض: +" + fmt(Math.abs(diff)) + " درهم (" + pct + "%)"; }
+  else { el.className = "variance-box under"; el.textContent = "نقص: -" + fmt(Math.abs(diff)) + " درهم (" + pct + "%)"; }
 }
 
 function saveBankAmount() {
   const v = safeFloat(document.getElementById("bankAmountInput").value, NaN);
   const k = currentYear + "-" + currentMonth;
-  if (isNaN(v)) delete state.bankAmounts[k]; else state.bankAmounts[k] = v;
+  if (isNaN(v)) delete state.bankAmounts[k]; else state.bankAmounts[k] = Math.max(0, v);
   cacheState(); renderVariance(calculateMonth(currentYear, currentMonth).netPay);
 }
-function saveMonthBonus() { state.monthBonus[currentMonth] = safeFloat(document.getElementById("monthBonusInput").value, 0); cacheState(); renderAll(); }
-function saveMonthAdj() { state.monthAdj[currentMonth] = safeFloat(document.getElementById("monthAdjInput").value, 0); cacheState(); renderAll(); }
+function saveMonthBonus() { state.monthBonus[currentMonth] = Math.max(0, safeFloat(document.getElementById("monthBonusInput").value, 0)); cacheState(); renderAll(); renderPayslip(); }
+function saveMonthAdj() { state.monthAdj[currentMonth] = safeFloat(document.getElementById("monthAdjInput").value, 0); cacheState(); renderAll(); renderPayslip(); }
 
 function copyPayslipSummary() {
   const res = calculateMonth(currentYear, currentMonth);
@@ -844,14 +927,23 @@ function copyPayslipSummary() {
     "✅ الصافي: " + fmt(res.netPay) + " درهم";
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(() => showToast("📋 تم نسخ الملخص")).catch(() => showToast("⚠️ فشل النسخ"));
-  } else {
-    showToast("⚠️ النسخ غير مدعوم");
-  }
+  } else showToast("⚠️ النسخ غير مدعوم");
 }
 
 // ============================================================
-// 10) SETTINGS
+// 10) SETTINGS (with validation)
 // ============================================================
+function validateInput(el, min, max) {
+  if (!el) return;
+  const v = parseFloat(el.value);
+  if (!Number.isFinite(v) || (min !== undefined && v < min) || (max !== undefined && v > max)) {
+    el.classList.add("invalid");
+    return false;
+  }
+  el.classList.remove("invalid");
+  return true;
+}
+
 function loadSettingsForm() {
   ["RATE_HR","HRS_DAY","HRS_12","SENIORITY","NIGHT_PCT","CNSS_RATE","AMO_RATE","CIMR_RATE","ASSUR_GRP_RATE","ACOMPTE_20"].forEach(k => {
     const el = document.getElementById("cfg_" + k);
@@ -864,24 +956,35 @@ function loadSettingsForm() {
 }
 
 function saveConfigSettings() {
-  state.config.RATE_HR = safeFloat(document.getElementById("cfg_RATE_HR").value, 17.92);
-  state.config.HRS_DAY = safeFloat(document.getElementById("cfg_HRS_DAY").value, 7.67);
-  state.config.HRS_12 = safeFloat(document.getElementById("cfg_HRS_12").value, 11.33);
-  state.config.SENIORITY = safeFloat(document.getElementById("cfg_SENIORITY").value, 10);
-  state.config.NIGHT_PCT = safeFloat(document.getElementById("cfg_NIGHT_PCT").value, 20);
-  state.config.CNSS_RATE = safeFloat(document.getElementById("cfg_CNSS_RATE").value, 4.48);
-  state.config.AMO_RATE = safeFloat(document.getElementById("cfg_AMO_RATE").value, 2.26);
-  state.config.CIMR_RATE = safeFloat(document.getElementById("cfg_CIMR_RATE").value, 3.00);
-  state.config.ASSUR_GRP_RATE = safeFloat(document.getElementById("cfg_ASSUR_GRP_RATE").value, 0.876034);
-  state.config.ACOMPTE_20 = safeFloat(document.getElementById("cfg_ACOMPTE_20").value, 0);
+  const checks = [
+    ["cfg_RATE_HR", 0, 10000, "RATE_HR", 17.92],
+    ["cfg_HRS_DAY", 0, 24, "HRS_DAY", 7.67],
+    ["cfg_HRS_12", 0, 24, "HRS_12", 11.33],
+    ["cfg_SENIORITY", 0, 100, "SENIORITY", 10],
+    ["cfg_NIGHT_PCT", 0, 100, "NIGHT_PCT", 20],
+    ["cfg_CNSS_RATE", 0, 100, "CNSS_RATE", 4.48],
+    ["cfg_AMO_RATE", 0, 100, "AMO_RATE", 2.26],
+    ["cfg_CIMR_RATE", 0, 100, "CIMR_RATE", 3.00],
+    ["cfg_ASSUR_GRP_RATE", 0, 100, "ASSUR_GRP_RATE", 0.876034],
+    ["cfg_ACOMPTE_20", 0, 100000, "ACOMPTE_20", 0]
+  ];
+  let allOk = true;
+  checks.forEach(([id, min, max, key, def]) => {
+    const el = document.getElementById(id);
+    const ok = validateInput(el, min, max);
+    if (!ok) allOk = false;
+    state.config[key] = ok ? safeFloat(el.value, def) : def;
+  });
+  if (!allOk) { showToast("⚠️ تحقق من القيم المدخلة"); return; }
   cacheState(); renderAll(); showToast("✅ تم تحديث معلمات الأجور");
 }
 
 function saveEmployeeName() {
-  const v = (document.getElementById("empNameInput").value || "").trim().slice(0, 60);
-  if (!v) { showToast("⚠️ اكتب الاسم"); return; }
-  empName = v; localStorage.setItem("emp_name", empName);
-  showToast("✅ تم الحفظ");
+  const el = document.getElementById("empNameInput");
+  const v = (el.value || "").trim().slice(0, 60);
+  if (!v) { el.classList.add("invalid"); showToast("⚠️ اكتب الاسم"); return; }
+  el.classList.remove("invalid");
+  empName = v; localStorage.setItem("emp_name", empName); showToast("✅ تم الحفظ");
 }
 function clearEmployeeName() {
   if (!confirm("حذف الاسم؟")) return;
@@ -889,45 +992,41 @@ function clearEmployeeName() {
   const inp = document.getElementById("empNameInput"); if (inp) inp.value = "";
   showToast("🗑️");
 }
-
 function saveLeaveSettings() {
-  state.leave.opening = safeFloat(document.getElementById("cfg_LEAVE_OPENING").value, 18);
-  state.leave.accrual = safeFloat(document.getElementById("cfg_LEAVE_ACCRUAL").value, 1.5);
+  const lo = document.getElementById("cfg_LEAVE_OPENING");
+  const la = document.getElementById("cfg_LEAVE_ACCRUAL");
+  const ok1 = validateInput(lo, 0, 365);
+  const ok2 = validateInput(la, 0, 31);
+  if (!ok1 || !ok2) { showToast("⚠️ قيم إجازات غير صالحة"); return; }
+  state.leave.opening = safeFloat(lo.value, 18);
+  state.leave.accrual = safeFloat(la.value, 1.5);
   cacheState(); renderAll(); showToast("✅");
 }
-
 function saveReminder() {
   state.reminder.enabled = document.getElementById("remEnabled").value;
   state.reminder.time = document.getElementById("remTime").value;
   cacheState();
-  if (state.reminder.enabled === "on" && "Notification" in window && Notification.permission !== "granted") {
-    Notification.requestPermission();
-  }
+  if (state.reminder.enabled === "on" && "Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
   showToast("✅");
 }
-
 function testNotification() {
   if (!("Notification" in window)) { showToast("الإشعارات غير مدعومة"); return; }
-  if (Notification.permission === "granted") {
-    new Notification("🔔 اختبار", { body: "الإشعارات تعمل!" });
-  } else {
-    Notification.requestPermission().then(p => {
-      if (p === "granted") new Notification("🔔 اختبار", { body: "الإشعارات تعمل!" });
-    });
-  }
+  if (Notification.permission === "granted") new Notification("🔔 اختبار", { body: "الإشعارات تعمل!" });
+  else Notification.requestPermission().then(p => { if (p === "granted") new Notification("🔔 اختبار", { body: "الإشعارات تعمل!" }); });
 }
 
 // ============================================================
-// 11) BACKUP
+// 11) BACKUP & DEMO
 // ============================================================
 function exportBackup() {
-  const payload = { app: "wagecalc-ma", version: 3, exported: new Date().toISOString(), state };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "wagecalc-backup-" + new Date().toISOString().slice(0,10) + ".json";
-  a.click();
-  showToast("✅ تم التصدير");
+  withLoading("btnExport", () => {
+    const payload = { app: "wagecalc-ma", version: 5, exported: new Date().toISOString(), state };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "wagecalc-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click(); showToast("✅ تم التصدير");
+  });
 }
 function importBackup(e) {
   const f = e.target.files[0]; if (!f) return;
@@ -942,8 +1041,43 @@ function importBackup(e) {
       cacheState(); renderAll(); showToast("✅ تم الاستيراد");
     } catch(err) { alert("ملف غير صالح"); }
   };
-  r.readAsText(f);
-  e.target.value = "";
+  r.readAsText(f); e.target.value = "";
+}
+
+function loadDemoData() {
+  if (!confirm("سيتم إضافة بيانات تجريبية للشهر الحالي (أكواد حضور وهمية). متابعة؟")) return;
+  withLoading("btnDemo", () => {
+    const days = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const patterns = ["/M","/M","/M","/E","/E","/N","/N","12D","12E","R","OT","OTN","AL","SL"];
+    for (let d = 1; d <= days; d++) {
+      const key = currentYear + "-" + pad2(currentMonth + 1) + "-" + pad2(d);
+      if (state.attendance[key]) continue;
+      const code = patterns[(d - 1) % patterns.length];
+      state.attendance[key] = { code, note: d === 5 ? "ملاحظة تجريبية" : "" };
+    }
+    state.monthBonus[currentMonth] = 200;
+    state.monthAdj[currentMonth] = 50;
+    cacheState(); renderAll(); showToast("🧪 تم تحميل البيانات التجريبية");
+  });
+}
+
+function copyLastMonthAttendance() {
+  if (!confirm("سيتم نسخ حضور الشهر السابق إلى الشهر الحالي. متابعة؟")) return;
+  let ly = currentYear, lm = currentMonth - 1;
+  if (lm < 0) { lm = 11; ly--; }
+  const daysPrev = new Date(ly, lm + 1, 0).getDate();
+  const daysCurr = new Date(currentYear, currentMonth + 1, 0).getDate();
+  let copied = 0;
+  for (let d = 1; d <= Math.min(daysPrev, daysCurr); d++) {
+    const src = ly + "-" + pad2(lm + 1) + "-" + pad2(d);
+    const dst = currentYear + "-" + pad2(currentMonth + 1) + "-" + pad2(d);
+    if (state.attendance[src] && !state.attendance[dst]) {
+      state.attendance[dst] = { ...state.attendance[src] };
+      copied++;
+    }
+  }
+  cacheState(); renderAll();
+  showToast(copied > 0 ? "📋 تم نسخ " + copied + " يوماً" : "⚠️ لا توجد بيانات للنسخ");
 }
 
 function resetAll() {
@@ -953,16 +1087,8 @@ function resetAll() {
   localStorage.removeItem("emp_name");
   localStorage.removeItem("last_used_code");
   empName = ""; lastUsedCode = "";
-  state = {
-    config: { ...DEFAULT_CONFIG },
-    attendance: {}, monthBonus: {}, monthAdj: {}, bankAmounts: {},
-    leave: { opening: 18, accrual: 1.5, resetMonth: 0 },
-    reminder: { enabled: "off", time: "20:00" },
-    religiousHolidays: {},
-    theme: "light"
-  };
-  applyTheme("light");
-  renderAll(); showToast("🗑️ تم الحذف");
+  state = { config: { ...DEFAULT_CONFIG }, attendance: {}, monthBonus: {}, monthAdj: {}, bankAmounts: {}, leave: { opening: 18, accrual: 1.5, resetMonth: 0 }, reminder: { enabled: "off", time: "20:00" }, religiousHolidays: {}, theme: "light", onboarded: true };
+  applyTheme("light"); renderAll(); showToast("🗑️ تم الحذف");
 }
 
 // ============================================================
@@ -984,11 +1110,7 @@ function editReligiousHoliday(i) {
   const rel = state.religiousHolidays[currentYear] ? [...state.religiousHolidays[currentYear]] : [...(DEFAULT_RELIGIOUS[currentYear] || [])];
   const h = rel[i]; if (!h) return;
   const v = prompt('تاريخ "' + h.name + '" (YYYY-MM-DD):', h.date);
-  if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
-    rel[i] = { ...h, date: v };
-    state.religiousHolidays[currentYear] = rel;
-    cacheState(); renderHolidays(); showToast("✅");
-  }
+  if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) { rel[i] = { ...h, date: v }; state.religiousHolidays[currentYear] = rel; cacheState(); renderHolidays(); showToast("✅"); }
 }
 function saveReligiousHolidays() { cacheState(); renderHolidays(); showToast("✅"); }
 
@@ -996,8 +1118,7 @@ function saveReligiousHolidays() { cacheState(); renderHolidays(); showToast("�
 // 13) PWA INSTALL
 // ============================================================
 window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
+  e.preventDefault(); deferredInstallPrompt = e;
   const card = document.getElementById("installCard");
   if (card) card.style.display = "block";
 });
@@ -1013,7 +1134,35 @@ function installApp() {
 }
 
 // ============================================================
-// 14) REMINDER CHECK
+// 14) ONBOARDING
+// ============================================================
+function showOnboarding() {
+  onboardStep = 1;
+  updateOnboarding();
+  document.getElementById("onboardingModal").classList.add("open");
+}
+function closeOnboarding() {
+  document.getElementById("onboardingModal").classList.remove("open");
+  state.onboarded = true; cacheState();
+}
+function updateOnboarding() {
+  document.querySelectorAll(".onboard-step").forEach(s => s.classList.toggle("active", Number(s.dataset.step) === onboardStep));
+  document.querySelectorAll(".onboard-dot").forEach(d => d.classList.toggle("active", Number(d.dataset.dot) === onboardStep));
+  const prev = document.getElementById("onboardPrevBtn");
+  const next = document.getElementById("onboardNextBtn");
+  if (prev) prev.style.display = onboardStep > 1 ? "inline-flex" : "none";
+  if (next) next.textContent = onboardStep < 3 ? "التالي" : "ابدأ الآن";
+}
+function onboardNext() {
+  if (onboardStep < 3) { onboardStep++; updateOnboarding(); }
+  else closeOnboarding();
+}
+function onboardPrev() {
+  if (onboardStep > 1) { onboardStep--; updateOnboarding(); }
+}
+
+// ============================================================
+// 15) REMINDER CHECK
 // ============================================================
 setInterval(() => {
   if (state.reminder.enabled !== "on") return;
@@ -1028,29 +1177,17 @@ setInterval(() => {
 }, 60000);
 
 // ============================================================
-// 15) SELF-TESTS (Console Only)
-// ============================================================
-function runSelfTests() {
-  console.log("=== Self Tests ===");
-  console.log("CNSS cap test:", Math.min(6000, 9000) * 0.0448);
-  console.log("Leave balance:", calculateLeaveBalance());
-  console.log("CODES Map size:", CODES_MAP.size);
-  console.log("Theme:", state.theme);
-  console.log("=== End ===");
-}
-
-// ============================================================
 // 16) BOOT
 // ============================================================
 (function boot() {
   loadCachedState();
   applyTheme(state.theme || "light");
   renderAll();
-  runSelfTests();
+  if (!state.onboarded) {
+    setTimeout(showOnboarding, 600);
+  }
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    navigator.serviceWorker.register("/sw.js", { scope: "/" })
-      .then(() => console.log("SW registered"))
-      .catch(err => console.warn("SW failed:", err));
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(() => console.log("SW registered")).catch(err => console.warn("SW failed:", err));
   }
 })();
 </script>

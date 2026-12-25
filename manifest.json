@@ -1,5 +1,5 @@
 {
-  "id": "ma.payroll.app",
+  "id": "/",
   "name": "مساعد الأجور المغربي",
   "short_name": "أجور المغرب",
   "description": "حاسبة تقديرية للأجر الصافي المغربي مع تقويم حضور وعطل رسمية، تعمل بدون إنترنت.",
@@ -8,24 +8,27 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
+  "prefer_related_applications": false,
   "background_color": "#f1f5f9",
   "theme_color": "#1e3a8a",
+  "categories": ["finance", "productivity", "business"],
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

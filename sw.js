@@ -1,17 +1,11 @@
-const CACHE = "wagecalc-v4";
-const ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.json",
-  "/icon-192.png",
-  "/icon-512.png"
-];
+const CACHE = "wagecalc-v6.3";
+const ASSETS = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
-    caches.open(CACHE)
-      .then(c => c.addAll(ASSETS))
+    caches.open(CACHE).then(c => c.addAll(ASSETS))
       .then(() => self.skipWaiting())
+      .catch(err => console.warn("[SW] precache failed:", err))
   );
 });
 
@@ -25,6 +19,8 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  if (url.pathname.startsWith("/api/")) return;
   e.respondWith(
     fetch(e.request)
       .then(resp => {
@@ -32,11 +28,7 @@ self.addEventListener("fetch", e => {
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
         return resp;
       })
-      .catch(() =>
-        caches.match(e.request).then(cached =>
-          cached || caches.match("/index.html")
-        )
-      )
+      .catch(() => caches.match(e.request).then(cached => cached || caches.match("/index.html")))
   );
 });
 
@@ -46,8 +38,7 @@ self.addEventListener("push", e => {
   const title = data.title || "تذكير الحضور";
   const options = {
     body: data.body || "لم تقم بتسجيل الحضور اليوم",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    icon: "/icon-192.png", badge: "/icon-192.png",
     data: { url: data.url || "/" }
   };
   e.waitUntil(self.registration.showNotification(title, options));
